@@ -329,6 +329,38 @@
         HienThi: true
       },
       {
+        ID: "12C1B1D3_VD01",
+        Khoi: "12",
+        Chuong: "Chương 1: Ứng dụng đạo hàm",
+        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
+        Dang: "Dạng 3: Cho công thức hàm số",
+        ThuTu: 2.1,
+        Loai: "vi_du",
+        MucDo: "NB",
+        CauHoi: "Tìm các khoảng đồng biến, nghịch biến và các điểm cực trị của hàm số $y = x^3 - 3x^2 - 9x + 2$.",
+        DapAn: "",
+        DapAnDung: "",
+        LoiGiai: "TXĐ $D = \\mathbb{R}$. $y' = 3x^2 - 6x - 9 = 0 \\iff x = -1$ hoặc $x = 3$. Hàm số đồng biến trên $(-\\infty; -1)$ và $(3; +\\infty)$; nghịch biến trên $(-1; 3)$. CĐ tại $x = -1$ ($y_{CĐ} = 7$), CT tại $x = 3$ ($y_{CT} = -25$).",
+        HinhAnh: "",
+        HienThi: true
+      },
+      {
+        ID: "12C1B1D3_VD02",
+        Khoi: "12",
+        Chuong: "Chương 1: Ứng dụng đạo hàm",
+        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
+        Dang: "Dạng 3: Cho công thức hàm số",
+        ThuTu: 2.2,
+        Loai: "vi_du",
+        MucDo: "TH",
+        CauHoi: "Tìm các điểm cực trị của hàm số $y = \\frac{x^2 + 2x + 2}{x + 1}$.",
+        DapAn: "",
+        DapAnDung: "",
+        LoiGiai: "TXĐ $D = \\mathbb{R} \\setminus \\{-1\\}$. $y' = \\frac{x^2 + 2x}{(x+1)^2} = 0 \\iff x = -2$ hoặc $x = 0$. Hàm số đạt CĐ tại $x = -2$ ($y_{CĐ} = -2$) và đạt CT tại $x = 0$ ($y_{CT} = 2$).",
+        HinhAnh: "",
+        HienThi: true
+      },
+      {
         ID: "12C1B1D3_TN01",
         Khoi: "12",
         Chuong: "Chương 1: Ứng dụng đạo hàm",
@@ -826,6 +858,8 @@
       }
     ];
 
+    const DEFAULT_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbyyehSlnWNLTueNEXLB8XMPZPuildY-h_XiYP9DWZKvNVNAaxHlWvrB6-8vysfsoF-3/exec";
+
     const state = {
       data: EMBEDDED_DATA,
       sourceLabel: "Dữ liệu xem trước từ tab Khoi12",
@@ -1032,7 +1066,14 @@
                 <span class="font-bold text-amber-800">Lời giải mẫu:</span> ${escapeHtml(item.LoiGiai)}
                 ${renderImagesHtml(item.HinhAnh, true)}
               </div>
-            ` : ""}
+            ` : (!isTeacher ? `
+              <div class="mt-3 pt-2 border-t border-amber-200/70">
+                <p class="text-xs font-semibold text-amber-800/80 mb-1">Bài làm:</p>
+                <div class="space-y-1">
+                  ${Array.from({ length: 5 }, () => `<div class="h-6 border-b border-dotted border-slate-400"></div>`).join("")}
+                </div>
+              </div>
+            ` : "")}
           </div>
         `;
       }
@@ -1214,7 +1255,7 @@
       renderMathInContainer(root);
     }
 
-    async function syncFromGoogleSheet() {
+    async function syncFromGoogleSheet(silent = false) {
       const url = document.getElementById("sheetUrlInput").value.trim();
       const msg = document.getElementById("syncMessage");
       if (!url || !url.startsWith("https://")) {
@@ -1240,10 +1281,15 @@
         render();
         msg.textContent = `Đồng bộ thành công ${json.length} dòng dữ liệu từ Google Sheet!`;
         msg.className = "max-w-5xl mx-auto px-4 pb-2.5 text-xs text-emerald-700 font-medium";
-        showToast(`Đã tải ${json.length} mục từ Google Sheet`);
+        if (!silent) showToast(`Đã tải ${json.length} mục từ Google Sheet`);
       } catch (err) {
-        msg.textContent = `Không tải được dữ liệu (${err.message}). Kiểm tra quyền triển khai Apps Script là "Bất kỳ ai" (Anyone) và link /exec.`;
-        msg.className = "max-w-5xl mx-auto px-4 pb-2.5 text-xs text-rose-600 font-medium";
+        if (!silent) {
+          msg.textContent = `Không tải được dữ liệu (${err.message}). Kiểm tra quyền triển khai Apps Script là "Bất kỳ ai" (Anyone) và link /exec.`;
+          msg.className = "max-w-5xl mx-auto px-4 pb-2.5 text-xs text-rose-600 font-medium";
+        } else {
+          state.sourceLabel = "Đang dùng bản lưu sẵn (mở Đồng bộ Sheet để thử lại)";
+          render();
+        }
       }
     }
 
@@ -1262,7 +1308,7 @@
       document.getElementById("btnToggleSync").addEventListener("click", () => {
         document.getElementById("syncPanel").classList.toggle("hidden");
       });
-      document.getElementById("btnSyncNow").addEventListener("click", syncFromGoogleSheet);
+      document.getElementById("btnSyncNow").addEventListener("click", () => syncFromGoogleSheet(false));
       document.getElementById("btnUseDemo").addEventListener("click", () => {
         state.data = EMBEDDED_DATA;
         state.sourceLabel = "Dữ liệu xem trước từ tab Khoi12";
@@ -1302,14 +1348,19 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      let apiUrl = DEFAULT_SHEET_API_URL;
       try {
         const saved = localStorage.getItem("ontap_sheet_api_url");
-        if (saved) document.getElementById("sheetUrlInput").value = saved;
+        if (saved) apiUrl = saved;
       } catch (_) {}
+      document.getElementById("sheetUrlInput").value = apiUrl;
 
       populateFilterOptions();
       bindEvents();
       render();
+
+      // Tự động đồng bộ dữ liệu mới nhất từ Google Sheet khi mở trang
+      if (apiUrl) syncFromGoogleSheet(true);
     });
 
     window.addEventListener("load", () => {
