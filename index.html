@@ -64,13 +64,99 @@
         display: block !important;
       }
 
-      .question-card,
       .kt-card,
       .vd-card {
         break-inside: avoid;
         page-break-inside: avoid;
-        border-color: #cbd5e1 !important;
+        border-color: #94a3b8 !important;
         box-shadow: none !important;
+      }
+
+      /* Giao diện đề thi chuẩn THPT khi in cho câu hỏi bài tập */
+      .question-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        border: none !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        padding: 2px 0 6px 0 !important;
+        margin: 0 !important;
+      }
+
+      .question-list {
+        row-gap: 4px !important;
+      }
+
+      .exam-stem {
+        font-size: 11pt !important;
+        line-height: 1.42 !important;
+        color: #000 !important;
+        text-align: justify;
+      }
+
+      .exam-options-grid {
+        margin-top: 2px !important;
+        column-gap: 8px !important;
+        row-gap: 2px !important;
+      }
+
+      .exam-option-cell {
+        border: none !important;
+        background: transparent !important;
+        padding: 1px 2px !important;
+        font-size: 11pt !important;
+        line-height: 1.38 !important;
+        color: #000 !important;
+        border-radius: 0 !important;
+      }
+
+      .exam-option-cell.is-correct-teacher {
+        color: #b91c1c !important;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+
+      .exam-grid-4 {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      }
+
+      .exam-grid-2 {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+
+      .exam-grid-1 {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+
+      .exam-section-title {
+        font-size: 11pt !important;
+        font-weight: 800 !important;
+        color: #000 !important;
+        text-transform: none !important;
+        letter-spacing: 0 !important;
+        padding-top: 6px !important;
+        padding-bottom: 2px !important;
+      }
+
+      .exam-ds-table {
+        border: none !important;
+        margin-top: 2px !important;
+      }
+
+      .exam-ds-table td {
+        padding: 1.5px 4px !important;
+        font-size: 11pt !important;
+        line-height: 1.38 !important;
+        border-bottom: none !important;
+        background: transparent !important;
+      }
+
+      .exam-inline-badge {
+        display: none !important;
       }
 
       .dang-heading {
@@ -79,7 +165,7 @@
       }
 
       img {
-        max-height: 110mm !important;
+        max-height: 95mm !important;
       }
     }
 
@@ -878,10 +964,10 @@
     const LOAI_LABELS = {
       kien_thuc: "Kiến thức trọng tâm",
       vi_du: "Ví dụ minh họa",
-      trac_nghiem: "Trắc nghiệm nhiều lựa chọn",
-      dung_sai: "Trắc nghiệm Đúng / Sai",
-      tra_loi_ngan: "Trả lời ngắn",
-      tu_luan: "Tự luận"
+      trac_nghiem: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn.",
+      dung_sai: "PHẦN II. Câu trắc nghiệm đúng sai.",
+      tra_loi_ngan: "PHẦN III. Câu trắc nghiệm trả lời ngắn.",
+      tu_luan: "PHẦN IV. Tự luận."
     };
 
     const MUCDO_STYLE = {
@@ -1078,24 +1164,30 @@
         `;
       }
 
+      // Tính số cột in chuẩn đề thi cho trắc nghiệm (4 / 2 / 1 cột theo độ dài đáp án)
+      const visualLen = s => String(s || "")
+        .replace(/\\(mathbb|left|right|infty|setminus|frac|sqrt|cdot|times|le|ge|ne|cup|cap|in|forall)/g, "X")
+        .replace(/[{}$\\]/g, "")
+        .trim().length;
+
       // Bài tập: trac_nghiem, dung_sai, tra_loi_ngan, tu_luan
       let optionsHtml = "";
       if (item.Loai === "trac_nghiem" && item.DapAn) {
         const opts = item.DapAn.split("||").map(s => s.trim()).filter(Boolean);
         const correct = String(item.DapAnDung || "").trim().toUpperCase();
+        const maxLen = Math.max(0, ...opts.map(visualLen));
+        const printGridClass = maxLen <= 18 ? "exam-grid-4" : maxLen <= 44 ? "exam-grid-2" : "exam-grid-1";
         optionsHtml = `
-          <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div class="exam-options-grid ${printGridClass} mt-2.5 grid grid-cols-1 ${maxLen <= 18 ? "sm:grid-cols-4" : maxLen <= 44 ? "sm:grid-cols-2" : "sm:grid-cols-1"} gap-2">
             ${opts.map(opt => {
+              const m = opt.match(/^([A-Da-d][\.\)])\s*([\s\S]*)$/);
+              const label = m ? m[1] : "";
+              const body = m ? m[2] : opt;
               const letter = opt.trim().charAt(0).toUpperCase();
               const isCorrect = isTeacher && letter === correct;
               return `
-                <div class="px-3 py-2 rounded-lg border text-sm leading-snug ${
-                  isCorrect
-                    ? "border-emerald-400 bg-emerald-50 text-emerald-950 font-semibold"
-                    : "border-slate-200 bg-white text-slate-800"
-                }">
-                  ${escapeHtml(opt)}
-                  ${isCorrect ? `<span class="ml-1.5 text-emerald-700 font-bold">✓</span>` : ""}
+                <div class="exam-option-cell ${isCorrect ? "is-correct-teacher border-emerald-400 bg-emerald-50 text-emerald-950 font-semibold" : "border-slate-200 bg-white text-slate-800"} px-3 py-1.5 rounded-lg border text-sm leading-snug">
+                  ${label ? `<strong class="font-bold mr-1">${escapeHtml(label)}</strong>` : ""}${escapeHtml(body)}${isCorrect ? `<span class="print-hidden ml-1.5 text-emerald-700 font-bold">✓</span>` : ""}
                 </div>
               `;
             }).join("")}
@@ -1105,19 +1197,24 @@
         const opts = item.DapAn.split("||").map(s => s.trim()).filter(Boolean);
         const ansList = String(item.DapAnDung || "").split(",").map(s => s.trim().toUpperCase());
         optionsHtml = `
-          <div class="mt-3 overflow-hidden rounded-lg border border-slate-200">
+          <div class="exam-ds-table mt-2.5 overflow-hidden rounded-lg border border-slate-200">
             <table class="w-full text-sm">
               <tbody>
                 ${opts.map((opt, idx) => {
                   const ans = ansList[idx] || "";
                   const labelAns = ans === "D" || ans === "Đ" ? "Đúng" : ans === "S" ? "Sai" : ans;
+                  const m = opt.match(/^([a-d][\)\.])\s*([\s\S]*)$/);
+                  const label = m ? m[1] : "";
+                  const body = m ? m[2] : opt;
                   return `
                     <tr class="border-b last:border-b-0 border-slate-200 bg-white">
-                      <td class="px-3 py-2 text-slate-800">${escapeHtml(opt)}</td>
-                      <td class="px-3 py-2 w-24 text-right whitespace-nowrap font-bold ${
+                      <td class="px-3 py-1.5 text-slate-800">
+                        ${label ? `<strong class="font-bold mr-1">${escapeHtml(label)}</strong>` : ""}${escapeHtml(body)}
+                      </td>
+                      <td class="px-3 py-1.5 w-20 text-right whitespace-nowrap font-bold ${
                         isTeacher
                           ? (labelAns === "Đúng" ? "text-emerald-700 bg-emerald-50" : "text-rose-700 bg-rose-50")
-                          : "text-slate-400"
+                          : "text-slate-400 print-hidden"
                       }">
                         ${isTeacher ? labelAns : "Đ / S"}
                       </td>
@@ -1130,11 +1227,11 @@
         `;
       } else if (item.Loai === "tra_loi_ngan") {
         optionsHtml = `
-          <div class="mt-3 flex items-center gap-2 text-sm">
-            <span class="font-semibold text-slate-600">Đáp số:</span>
+          <div class="mt-2.5 flex items-center gap-2 text-sm">
+            <span class="font-semibold text-slate-700">Đáp số:</span>
             ${isTeacher
-              ? `<span class="px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-900 font-bold">${escapeHtml(item.DapAnDung || "")}</span>`
-              : `<span class="inline-block w-36 h-7 border-b border-dashed border-slate-400"></span>`
+              ? `<span class="px-3 py-0.5 rounded bg-emerald-50 border border-emerald-300 text-emerald-900 font-bold">${escapeHtml(item.DapAnDung || "")}</span>`
+              : `<span class="inline-block w-36 h-6 border-b border-dotted border-slate-500"></span>`
             }
           </div>
         `;
@@ -1142,8 +1239,8 @@
 
       const solutionHtml = isTeacher && (item.LoiGiai || splitImages(item.HinhAnh).some(u => /_lg\./i.test(u)))
         ? `
-          <div class="mt-3 p-3 rounded-lg bg-emerald-50/70 border border-emerald-200 text-sm text-slate-800 leading-relaxed">
-            <span class="font-bold text-emerald-800">Hướng dẫn giải${item.DapAnDung ? ` (Đáp án: ${escapeHtml(item.DapAnDung)})` : ""}:</span>
+          <div class="mt-2 p-2.5 rounded-lg bg-emerald-50/70 border border-emerald-200 text-sm text-slate-800 leading-relaxed">
+            <span class="font-bold text-emerald-800">Lời giải${item.DapAnDung ? ` (Đáp án: ${escapeHtml(item.DapAnDung)})` : ""}:</span>
             ${escapeHtml(item.LoiGiai || "")}
             ${renderImagesHtml(item.HinhAnh, true)}
           </div>
@@ -1152,14 +1249,13 @@
 
       return `
         <div class="question-card avoid-break rounded-xl border border-slate-200 bg-white p-4">
-          <div class="flex items-start justify-between gap-2 mb-1.5">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-sm font-extrabold text-blue-700">Câu ${indexLabel}.</span>
-              ${mucDoBadge}
+          <div class="flex items-start justify-between gap-2">
+            <div class="exam-stem text-sm sm:text-[15px] leading-relaxed text-slate-900 flex-1">
+              <strong class="font-extrabold text-blue-700 print:text-black mr-1">Câu ${indexLabel}.</strong>${escapeHtml(item.CauHoi)}
+              ${item.MucDo ? `<span class="exam-inline-badge ml-1.5 inline-block px-1.5 py-0.5 text-[10px] font-bold rounded border align-middle ${MUCDO_STYLE[item.MucDo] || "bg-slate-100 text-slate-700 border-slate-200"}">${escapeHtml(item.MucDo)}</span>` : ""}
             </div>
             ${idTag}
           </div>
-          <div class="text-sm sm:text-[15px] leading-relaxed text-slate-900">${escapeHtml(item.CauHoi)}</div>
           ${renderImagesHtml(item.HinhAnh, false)}
           ${optionsHtml}
           ${solutionHtml}
@@ -1240,9 +1336,9 @@
             const sub = items.filter(x => x.Loai === loai);
             if (!sub.length) return;
             if (loai !== "kien_thuc" && loai !== "vi_du") {
-              html += `<h4 class="dang-heading text-xs font-bold uppercase tracking-wider text-slate-500 pt-2">${escapeHtml(LOAI_LABELS[loai] || loai)} (${sub.length})</h4>`;
+              html += `<h4 class="dang-heading exam-section-title text-xs sm:text-sm font-extrabold text-slate-700 pt-2">${escapeHtml(LOAI_LABELS[loai] || loai)} <span class="print-hidden font-semibold text-slate-400">(${sub.length})</span></h4>`;
             }
-            html += `<div class="space-y-3">${sub.map((it, idx) => renderItem(it, idx + 1)).join("")}</div>`;
+            html += `<div class="question-list space-y-3">${sub.map((it, idx) => renderItem(it, idx + 1)).join("")}</div>`;
           });
 
           html += `</div>`;
