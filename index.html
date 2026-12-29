@@ -683,15 +683,21 @@
         background: #ffffff !important;
       }
       .a4-paper {
+        box-sizing: border-box !important;
         max-width: 100% !important;
         width: 100% !important;
         min-height: auto !important;
         box-shadow: none !important;
         border-radius: 0 !important;
         margin: 0 !important;
-        padding: 0 !important;
+        padding: 0 1mm !important;
+        overflow: visible !important;
         page-break-after: always;
         break-after: page;
+      }
+      .a4-paper > * {
+        max-width: 100% !important;
+        box-sizing: border-box !important;
       }
       .a4-paper:last-child {
         page-break-after: auto;
@@ -1790,6 +1796,21 @@ function jsonOut(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
+function splitOutsideMathGS(str) {
+  var out = [], cur = '', inMath = false;
+  var s = String(str || '');
+  for (var i = 0; i < s.length; i++) {
+    var ch = s[i];
+    if (ch === '$' && s[i - 1] !== '\\') { inMath = !inMath; cur += ch; }
+    else if (ch === '|' && !inMath) {
+      if (cur.trim()) out.push(cur.trim());
+      cur = '';
+    } else { cur += ch; }
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+
 function parseLessonKey(idStr, khoi, baiStr) {
   var m = /^(\d+)b(\d+)_/i.exec(String(idStr || '').trim());
   if (m) return 'T' + m[1] + '-B' + ('0' + m[2]).slice(-2);
@@ -1862,10 +1883,10 @@ function doGet(e) {
           }
           d.examples.push({ id: id, title: id + ' (' + mucdo + ')', q: cauhoi, sol: loigiai || dapandung, img: hinhanh });
         } else if (loai === 'tracnghiem') {
-          var opts = dapan ? dapan.split(/\s*\|\s*/) : [];
+          var opts = dapan ? splitOutsideMathGS(dapan) : [];
           L.exercises.mcq.push({ id: id, level: mucdo, stem: cauhoi, options: opts, ans: dapandung, sol: loigiai, img: hinhanh });
         } else if (loai === 'dungsai') {
-          var items = dapan ? dapan.split(/\s*\|\s*/) : [];
+          var items = dapan ? splitOutsideMathGS(dapan) : [];
           L.exercises.tf.push({ id: id, level: mucdo, stem: cauhoi, items: items, ans: dapandung, sol: loigiai, img: hinhanh });
         } else if (loai === 'traloingan') {
           L.exercises.sa.push({ id: id, level: mucdo, stem: cauhoi, ans: dapandung, sol: loigiai, img: hinhanh });
@@ -2538,6 +2559,35 @@ function doPost(e) {
       ).join('')}</div>`;
     }
 
+
+    function repairPipeSplitMath(arr) {
+      if (!Array.isArray(arr) || arr.length <= 1) return arr || [];
+      const countDollars = s => {
+        let c = 0;
+        const str = String(s || '');
+        for (let i = 0; i < str.length; i++) {
+          if (str[i] === '$' && str[i - 1] !== '\\') c++;
+        }
+        return c;
+      };
+      const out = [];
+      let buf = '';
+      for (let i = 0; i < arr.length; i++) {
+        const part = String(arr[i] ?? '').trim();
+        if (!buf) {
+          buf = part;
+        } else {
+          buf = buf + '|' + part;
+        }
+        if (countDollars(buf) % 2 === 0) {
+          out.push(buf);
+          buf = '';
+        }
+      }
+      if (buf) out.push(buf);
+      return out;
+    }
+
     function buildLessonHTML(tocItem, lessonData, mode, compact, writeLines) {
       const isTeacher = mode === 'teacher';
       const compactCls = compact ? 'compact-mode' : '';
@@ -2707,8 +2757,8 @@ function doPost(e) {
         <div class="question-item">
           <div class="text-slate-900"><strong class="grade-accent-text">Câu ${idx + 1}.</strong> <span class="text-[10.5px] text-slate-500 font-semibold">[${formatLevelShort(q.level)}]</span> ${formatRichMath(q.stem)}</div>
           ${renderFigureHTML(q.img, q.id, 150)}
-          <div class="${getMcqGridClass(q.options)}">
-            ${(q.options || []).map((opt, oi) => {
+          <div class="${getMcqGridClass(repairPipeSplitMath(q.options))}">
+            ${repairPipeSplitMath(q.options).map((opt, oi) => {
               const letter = ['A', 'B', 'C', 'D'][oi];
               const isCorrect = isTeacher && q.ans && q.ans.trim().toUpperCase().startsWith(letter);
               const optText = String(opt || '').trim();
@@ -2726,7 +2776,7 @@ function doPost(e) {
           <div class="text-slate-900"><strong class="grade-accent-text">Câu ${idx + 1}.</strong> <span class="text-[10.5px] text-slate-500 font-semibold">[${formatLevelShort(q.level)}]</span> ${formatRichMath(q.stem)}</div>
           ${renderFigureHTML(q.img, q.id, 150)}
           <div class="mt-1.5 space-y-1 pl-3">
-            ${(q.items || []).map(it => `<div class="tf-row"><div class="tf-row-text text-slate-800">${formatRichMath(it)}</div>${isTeacher ? '' : `<span class="tf-ds-inline"><span class="tf-ds-opt">Đ <span class="tf-box"></span></span><span class="tf-ds-opt">S <span class="tf-box"></span></span></span>`}</div>`).join('')}
+            ${repairPipeSplitMath(q.items).map(it => `<div class="tf-row"><div class="tf-row-text text-slate-800">${formatRichMath(it)}</div>${isTeacher ? '' : `<span class="tf-ds-inline"><span class="tf-ds-opt">Đ <span class="tf-box"></span></span><span class="tf-ds-opt">S <span class="tf-box"></span></span></span>`}</div>`).join('')}
           </div>
           ${isTeacher ? `<div class="mt-1.5 text-[12px] text-emerald-800 bg-emerald-50/70 px-2 py-1 rounded"><strong>Đáp án (a, b, c, d): ${formatRichMath(q.ans)}</strong>${q.sol ? ` — ${formatRichMath(q.sol)}` : ''}</div>` : ''}
         </div>
@@ -2915,15 +2965,16 @@ function doPost(e) {
       const totalLabel = totalContentPages ? (' / ' + totalContentPages) : '';
       if (duplex) {
         st.textContent = `
+          @page content-page {
+            margin: 10mm 11mm 14mm 11mm;
+          }
           @page content-page:right {
-            size: A4 portrait;
-            margin: 11mm 11mm 14mm 19mm;
+            margin: 10mm 8mm 14mm 15mm;
             @bottom-left { content: "Vui Làm Toán"; font-family: 'Be Vietnam Pro', Arial, sans-serif; font-size: 8.5pt; font-weight: 600; color: #94a3b8; }
             @bottom-right { content: "Trang " counter(page) "${totalLabel}"; font-family: 'Be Vietnam Pro', Arial, sans-serif; font-size: 8.5pt; font-weight: 700; color: #475569; }
           }
           @page content-page:left {
-            size: A4 portrait;
-            margin: 11mm 19mm 14mm 11mm;
+            margin: 10mm 15mm 14mm 8mm;
             @bottom-left { content: "Trang " counter(page) "${totalLabel}"; font-family: 'Be Vietnam Pro', Arial, sans-serif; font-size: 8.5pt; font-weight: 700; color: #475569; }
             @bottom-right { content: "Vui Làm Toán"; font-family: 'Be Vietnam Pro', Arial, sans-serif; font-size: 8.5pt; font-weight: 600; color: #94a3b8; }
           }
@@ -2931,8 +2982,7 @@ function doPost(e) {
       } else {
         st.textContent = `
           @page content-page {
-            size: A4 portrait;
-            margin: 11mm 11mm 14mm 11mm;
+            margin: 10mm 11mm 14mm 11mm;
             @bottom-left { content: "Vui Làm Toán"; font-family: 'Be Vietnam Pro', Arial, sans-serif; font-size: 8.5pt; font-weight: 600; color: #94a3b8; }
             @bottom-right { content: "Trang " counter(page) "${totalLabel}"; font-family: 'Be Vietnam Pro', Arial, sans-serif; font-size: 8.5pt; font-weight: 700; color: #475569; }
           }
@@ -2956,8 +3006,8 @@ function doPost(e) {
 
       // Usable print height on A4: 297 - 11(top) - 14(bottom) = 272mm
       // Screen preview width of .a4-paper is ~210mm minus padding; match aspect scale cleanly
-      const printableHeightMm = 272;
-      const printableWidthMm = duplex ? 180 : 188;
+      const printableHeightMm = 273;
+      const printableWidthMm = duplex ? 187 : 188;
 
       const pageMap = {};
       let runningPage = 1;
@@ -3668,6 +3718,7 @@ function doPost(e) {
         applyDynamicPrintPageStyle(duplex, 0);
         setTimeout(() => {
           const area = document.getElementById('workbook-render-area');
+          fitMcqGrids(area);
           const totalPages = computeAndFillTocPages(area, duplex);
           applyDynamicPrintPageStyle(duplex, totalPages);
           setTimeout(() => {
