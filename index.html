@@ -190,6 +190,22 @@
       page-break-after: avoid;
       break-after: avoid;
     }
+    .dang-theory {
+      background: var(--grade-bg);
+      border-bottom: 1.5px solid #cbd5e1;
+      padding: 10px 14px;
+      font-size: 12.7px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .dang-theory-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--grade-color);
+      margin-bottom: 4px;
+    }
     .example-item {
       padding: 10px 14px;
       border-bottom: 1px solid #e2e8f0;
@@ -260,6 +276,61 @@
       width: 82px;
       height: 82px;
       shrink: 0;
+    }
+    .header-brand-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .vlt-logo-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+      margin-bottom: 1px;
+    }
+    .vlt-logo-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      background: var(--grade-color);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .vlt-logo-text {
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: -0.01em;
+      color: var(--grade-color);
+      line-height: 1;
+    }
+    .header-qr-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 3px;
+      flex-shrink: 0;
+    }
+    .header-qr-box {
+      width: 52px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .header-qr-box img, .header-qr-box canvas {
+      display: block;
+      width: 52px !important;
+      height: 52px !important;
     }
     .qr-box img, .qr-box canvas {
       width: 74px !important;
@@ -1789,11 +1860,12 @@ function doPost(e) {
         const text = el.getAttribute('data-qr-text') || '';
         el.innerHTML = '';
         if (!text) return;
+        const sz = parseInt(el.getAttribute('data-qr-size') || '74', 10) || 74;
         try {
           new QRCode(el, {
             text: text,
-            width: 74,
-            height: 74,
+            width: sz,
+            height: sz,
             colorDark: '#0f172a',
             colorLight: '#ffffff',
             correctLevel: QRCode.CorrectLevel.M
@@ -1830,37 +1902,137 @@ function doPost(e) {
         `;
       }
 
-      // 1. Theory
-      const theoryHtml = (lessonData.theory || []).map(t => `
+      // Pairing: đặt Lý thuyết của dạng đó ngay TRÊN các Ví dụ trong từng khung Dạng
+      const allTheory = lessonData.theory || [];
+      const allTypes = lessonData.types || [];
+      const usedTheoryIdx = new Set();
+
+      function normalizeDangKey(str) {
+        const m = /dạng\s*(\d+)/i.exec(String(str || ''));
+        return m ? 'd' + m[1] : '';
+      }
+
+      // Lý thuyết & phương pháp đi kèm từng dạng cho Bài 11 Nguyên hàm (tự áp dụng kể cả khi đồng bộ từ Sheet)
+      const DANG_THEORY_FALLBACK = {
+        'T12-B11': {
+          d1: {
+            body: 'Định nghĩa: $F(x)$ là một nguyên hàm của $f(x)$ trên $K$ nếu $F\'(x) = f(x)$ với mọi $x \\in K$.; Họ tất cả nguyên hàm: $\\int f(x)\\,dx = F(x) + C$ ($C \\in \\mathbb{R}$).; Tính chất nhân hằng số: $\\int k f(x)\\,dx = k\\int f(x)\\,dx$ ($k \\ne 0$).; Tính chất tổng/hiệu: $\\int [f(x) \\pm g(x)]\\,dx = \\int f(x)\\,dx \\pm \\int g(x)\\,dx$.',
+            note: 'Để kiểm tra $F(x)$ có là nguyên hàm của $f(x)$ hay không, chỉ cần lấy đạo hàm $F\'(x)$ và so sánh với $f(x)$.'
+          },
+          d2: {
+            body: '$\\int 0\\,dx = C$; $\\int dx = x + C$; $\\int x^\\alpha\\,dx = \\dfrac{x^{\\alpha+1}}{\\alpha+1} + C$ ($\\alpha \\ne -1$); $\\int \\dfrac{1}{x^2}\\,dx = -\\dfrac{1}{x} + C$; $\\int \\dfrac{1}{\\sqrt{x}}\\,dx = 2\\sqrt{x} + C$; $\\int \\dfrac{1}{x}\\,dx = \\ln|x| + C$.',
+            note: 'Với căn thức $\\sqrt[n]{x^m}$ hãy đưa về lũy thừa $x^{m/n}$ rồi mới áp dụng công thức nguyên hàm lũy thừa.'
+          },
+          d3: {
+            body: '$\\int \\sin x\\,dx = -\\cos x + C$; $\\int \\cos x\\,dx = \\sin x + C$; $\\int \\dfrac{1}{\\cos^2 x}\\,dx = \\tan x + C$; $\\int \\dfrac{1}{\\sin^2 x}\\,dx = -\\cot x + C$; Hạ bậc: $\\sin^2\\dfrac{x}{2} = \\dfrac{1 - \\cos x}{2}$; $\\cos^2\\dfrac{x}{2} = \\dfrac{1 + \\cos x}{2}$.',
+            note: 'Với $\\tan^2 x$ hoặc $\\cot^2 x$, biến đổi $\\tan^2 x = \\dfrac{1}{\\cos^2 x} - 1$ và $\\cot^2 x = \\dfrac{1}{\\sin^2 x} - 1$.'
+          },
+          d4: {
+            body: '$\\int e^x\\,dx = e^x + C$; $\\int a^x\\,dx = \\dfrac{a^x}{\\ln a} + C$ ($0 < a \\ne 1$); Biến đổi mũ: $a^{mx+n} = a^n \\cdot (a^m)^x$; Biến đổi tích: $a^x \\cdot b^x = (ab)^x$.',
+            note: 'Luôn đưa hàm mũ có hệ số ở mũ về dạng cơ số mới $A^x$ (ví dụ $3^{-x} = (1/3)^x$, $e^{2x+1} = e \\cdot (e^2)^x$).'
+          },
+          d5: {
+            body: 'Bước 1: Tìm họ nguyên hàm tổng quát $F(x) = \\int f(x)\\,dx = G(x) + C$.; Bước 2: Thay điều kiện ban đầu $F(x_0) = y_0$ để giải tìm hằng số $C$.; Bước 3: Kết luận hàm $F(x)$ cụ thể rồi thay giá trị cần tính.',
+            note: 'Nếu đề cho $f\'(x)$ và hỏi $F(x)$ (nguyên hàm của $f(x)$), phải lấy nguyên hàm **2 lần** và tìm **2 hằng số** $C_1, C_2$.'
+          },
+          d6: {
+            body: 'Quan hệ đạo hàm: $s\'(t) = v(t)$ và $v\'(t) = a(t)$.; Quan hệ nguyên hàm: $v(t) = \\int a(t)\\,dt$ và $s(t) = \\int v(t)\\,dt$.; Độ dịch chuyển trên $[t_1; t_2]$: $\\Delta s = s(t_2) - s(t_1)$.; Tổng quãng đường: chia nhỏ tại các nghiệm $v(t) = 0$ rồi cộng $|s(t_{k+1}) - s(t_k)|$.',
+            note: 'Đổi thống nhất đơn vị trước khi tính (ví dụ $72\\text{ km/h} = 20\\text{ m/s}$).'
+          }
+        }
+      };
+
+      const matchedTheoryByType = allTypes.map(d => {
+        const dKey = normalizeDangKey(d.code + ' ' + d.name);
+        const list = [];
+        allTheory.forEach((t, ti) => {
+          if (usedTheoryIdx.has(ti)) return;
+          const tKey = normalizeDangKey(t.title);
+          const titleLow = String(t.title || '').trim().toLowerCase();
+          const nameLow = String(d.name || '').trim().toLowerCase();
+          const isMatch = (dKey && tKey && dKey === tKey) ||
+                          (nameLow && titleLow && (titleLow === nameLow || titleLow.includes(nameLow))) ||
+                          (tocItem.id === 'T12-B11' && dKey === 'd1' && /định nghĩa/i.test(t.title || ''));
+          if (isMatch) {
+            list.push(t);
+            usedTheoryIdx.add(ti);
+          }
+        });
+        return list;
+      });
+
+      // 1. General/Foundational Theory (phần không gắn riêng vào một Dạng cụ thể)
+      const generalTheory = allTheory.filter((_, ti) => !usedTheoryIdx.has(ti));
+      const theoryHtml = generalTheory.map(t => `
         <div class="theory-box">
           <div class="font-bold text-slate-900 mb-1">${formatRichMath(t.title)}</div>
           <div class="text-slate-800">${formatTheoryBody(t.body)}</div>
           ${t.note ? `<div class="mt-2 text-[12px] italic text-slate-700 bg-white/70 border border-slate-200 rounded px-2.5 py-1.5"><strong>Lưu ý:</strong> ${formatRichMath(t.note)}</div>` : ''}
         </div>
-      `).join('') || `<p class="text-xs italic text-slate-400">Chưa cập nhật lý thuyết trọng tâm.</p>`;
+      `).join('');
 
-      // 2. Problem Types & Worked Examples
-      const typesHtml = (lessonData.types || []).map(d => `
+      // 2. Problem Types: Lý thuyết của dạng đó -> ngay bên dưới là Ví dụ minh họa
+      const typesHtml = allTypes.map((d, tIdx) => {
+        const dKey = normalizeDangKey(d.code + ' ' + d.name);
+        const attached = matchedTheoryByType[tIdx] || [];
+        const fallback = (!d.method && attached.length === 0 && DANG_THEORY_FALLBACK[tocItem.id] && DANG_THEORY_FALLBACK[tocItem.id][dKey]) || null;
+
+        let dangTheoryHtml = '';
+        if (attached.length > 0) {
+          dangTheoryHtml = attached.map(t => `
+            <div class="dang-theory">
+              <div class="dang-theory-label">Lý thuyết · ${formatRichMath(t.title)}</div>
+              <div class="text-slate-800">${formatTheoryBody(t.body)}</div>
+              ${t.note ? `<div class="mt-1.5 text-[11.8px] italic text-slate-700 bg-white/75 border border-slate-200 rounded px-2.5 py-1"><strong>Lưu ý:</strong> ${formatRichMath(t.note)}</div>` : ''}
+            </div>
+          `).join('');
+        } else if (fallback) {
+          dangTheoryHtml = `
+            <div class="dang-theory">
+              <div class="dang-theory-label">Lý thuyết &amp; Phương pháp ${formatRichMath(d.code)}</div>
+              <div class="text-slate-800">${formatTheoryBody(fallback.body)}</div>
+              ${fallback.note ? `<div class="mt-1.5 text-[11.8px] italic text-slate-700 bg-white/75 border border-slate-200 rounded px-2.5 py-1"><strong>Lưu ý:</strong> ${formatRichMath(fallback.note)}</div>` : ''}
+            </div>
+          `;
+        } else if (d.method) {
+          dangTheoryHtml = `<div class="dang-method"><strong>Lý thuyết &amp; Phương pháp:</strong> ${formatRichMath(d.method)}</div>`;
+        }
+
+        return `
         <div class="dang-card">
           <div class="dang-header">
-            <span class="bg-white/20 px-2 py-0.5 rounded text-[11px] uppercase tracking-wide">${d.code}</span>
-            <span>${d.name}</span>
+            <span class="bg-white/20 px-2 py-0.5 rounded text-[11px] uppercase tracking-wide">${formatRichMath(d.code)}</span>
+            <span>${formatRichMath(d.name)}</span>
           </div>
-          ${d.method ? `<div class="dang-method"><strong>Phương pháp:</strong> ${formatRichMath(d.method)}</div>` : ''}
+          ${dangTheoryHtml}
           <div>
-            ${(d.examples || []).map(ex => `
+            ${(d.examples || []).map((ex, exIdx) => {
+              const rawTitle = String(ex.title || '').trim();
+              const isRawId = /^\d{1,2}b\d{1,2}_[a-z]+_\d+/i.test(rawTitle);
+              const qStr = String(ex.q || '').trim();
+              const hasLabelInQ = /^(Ví dụ|Bài toán|Bài tập)\s*[\d.]+/i.test(qStr);
+              const formattedQ = formatRichMath(qStr).replace(
+                /^((?:Ví dụ|Bài toán|Bài tập)\s*[\d.]+(?:\s*\([^)]+\))?\.?)/i,
+                '<strong class="grade-accent-text">$1</strong>'
+              );
+              const titleLine = (!isRawId && rawTitle)
+                ? `<div class="font-bold grade-accent-text mb-0.5">${formatRichMath(rawTitle)}</div>`
+                : (!hasLabelInQ ? `<div class="font-bold grade-accent-text mb-0.5">Ví dụ ${exIdx + 1}.</div>` : '');
+              return `
               <div class="example-item">
-                <div class="font-bold grade-accent-text mb-0.5">${formatRichMath(ex.title)}</div>
-                <div class="text-slate-900">${formatRichMath(ex.q)}</div>
+                ${titleLine}
+                <div class="text-slate-900">${formattedQ}</div>
                 ${isTeacher
                   ? `<div class="mt-2 p-2.5 bg-amber-50 border border-amber-200 rounded text-[12.5px] text-slate-800"><strong class="text-amber-800">Lời giải:</strong> ${formatRichMath(ex.sol)}</div>`
                   : (writeLines ? `<div class="text-[11px] italic text-slate-400 mt-1.5">Bài giải:</div><div class="write-lines"></div>` : '')
                 }
               </div>
-            `).join('')}
+            `;
+            }).join('')}
           </div>
         </div>
-      `).join('') || `<p class="text-xs italic text-slate-400">Chưa cập nhật dạng toán và ví dụ.</p>`;
+      `;
+      }).join('') || `<p class="text-xs italic text-slate-400">Chưa cập nhật dạng toán và ví dụ.</p>`;
 
       // 3. Exercises
       const ex = lessonData.exercises || { mcq: [], tf: [], sa: [] };
@@ -1904,15 +2076,25 @@ function doPost(e) {
       return `
         <article class="a4-paper ${compactCls}">
           <!-- Running Header -->
-          <div class="border-b-2 grade-accent-border pb-3 mb-4 flex items-start justify-between gap-4">
-            <div>
+          <div class="border-b-2 grade-accent-border pb-3 mb-3 flex items-center justify-between gap-4">
+            <div class="min-w-0 flex-1">
               <div class="text-[11px] font-bold uppercase tracking-wider grade-accent-text">Toán ${tocItem.grade} · Tập ${tocItem.tap} · ${tocItem.chapter}</div>
-              <h1 class="text-xl font-extrabold text-slate-900 mt-0.5">${tocItem.name}</h1>
+              <h1 class="text-xl font-extrabold text-slate-900 mt-0.5 leading-tight">${tocItem.name}</h1>
             </div>
-            <div class="text-right text-[10.5px] text-slate-500 shrink-0">
-              <div class="font-bold text-slate-800">${state.cfg.author}</div>
-              <div>${state.cfg.org}</div>
-              <div class="font-semibold ${isTeacher ? 'text-amber-700' : 'text-teal-700'}">${isTeacher ? '★ BẢN GIÁO VIÊN' : 'BẢN HỌC SINH'}</div>
+            <div class="header-brand-right">
+              <div class="vlt-logo-row">
+                <span class="vlt-logo-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 7h14"/>
+                    <path d="M9 7v9c0 1.2-.5 2-1.5 2"/>
+                    <path d="M15 7v7c0 2 .8 4 2.5 4"/>
+                  </svg>
+                </span>
+                <span class="vlt-logo-text">Vui Làm Toán</span>
+              </div>
+              <div class="header-qr-wrap" title="https://codethaytruong.github.io/home">
+                <div class="header-qr-box" data-qr-size="52" data-qr-text="https://codethaytruong.github.io/home" id="qr-hdr-${escapeAttr(tocItem.id)}"></div>
+              </div>
             </div>
           </div>
 
@@ -1924,12 +2106,14 @@ function doPost(e) {
             </div>
           ` : ''}
 
+          ${theoryHtml ? `
           <!-- Section I -->
           <div class="workbook-section-title">
             <span class="w-6 h-6 rounded grade-accent-bg text-white flex items-center justify-center text-xs shrink-0">I</span>
-            <span>Kiến thức trọng tâm</span>
+            <span>Kiến thức nền &amp; công thức chung</span>
           </div>
           ${theoryHtml}
+          ` : ''}
 
           <!-- Section II -->
           <div class="workbook-section-title">
