@@ -3,1464 +3,2223 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ngân Hàng Ôn Tập Toán THPT – Xem Trước &amp; In PDF A4</title>
+  <title>Sách Bài Tập Toán 10/11/12 — Kết Nối Tri Thức (Bản In PDF &amp; Kho Google Sheet)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
   <style>
+    :root {
+      --grade-color: #0f766e;
+      --grade-bg: #f0fdfa;
+      --grade-border: #99f6e4;
+      --grade-dark: #115e59;
+    }
+    body.grade-10 {
+      --grade-color: #0f766e;
+      --grade-bg: #f0fdfa;
+      --grade-border: #99f6e4;
+      --grade-dark: #115e59;
+    }
+    body.grade-11 {
+      --grade-color: #1d4ed8;
+      --grade-bg: #eff6ff;
+      --grade-border: #bfdbfe;
+      --grade-dark: #1e40af;
+    }
+    body.grade-12 {
+      --grade-color: #6d28d9;
+      --grade-bg: #f5f3ff;
+      --grade-border: #ddd6fe;
+      --grade-dark: #5b21b6;
+    }
+
+    * { box-sizing: border-box; }
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: #f1f5f9;
+      font-family: 'Be Vietnam Pro', 'Inter', system-ui, -apple-system, sans-serif;
+      background: #e2e8f0;
       color: #0f172a;
-      -webkit-font-smoothing: antialiased;
+      margin: 0;
     }
 
-    .sheet-page {
+    .grade-accent-bg { background-color: var(--grade-color); }
+    .grade-accent-text { color: var(--grade-color); }
+    .grade-accent-border { border-color: var(--grade-color); }
+    .grade-soft-bg { background-color: var(--grade-bg); }
+    .grade-soft-border { border-color: var(--grade-border); }
+
+    /* A4 Preview Sheet */
+    .a4-paper {
+      width: 100%;
+      max-width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto 24px auto;
       background: #ffffff;
-      box-shadow: 0 4px 24px rgba(15, 23, 42, 0.08);
+      padding: 16mm 15mm 18mm 15mm;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+      border-radius: 6px;
+      position: relative;
+      line-height: 1.55;
+      font-size: 13.5px;
     }
 
-    .avoid-break {
+    .a4-paper.compact-mode {
+      font-size: 12.2px;
+      line-height: 1.44;
+      padding: 12mm 12mm 14mm 12mm;
+    }
+
+    .workbook-section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--grade-dark);
+      border-bottom: 2px solid var(--grade-color);
+      padding-bottom: 5px;
+      margin: 20px 0 12px 0;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    .theory-box {
+      border-left: 4px solid var(--grade-color);
+      background: var(--grade-bg);
+      padding: 10px 14px;
+      border-radius: 0 6px 6px 0;
+      margin-bottom: 10px;
       break-inside: avoid;
       page-break-inside: avoid;
     }
 
-    .katex {
-      font-size: 1.03em;
+    .dang-card {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      background: #fff;
+    }
+    .dang-header {
+      background: var(--grade-color);
+      color: #fff;
+      padding: 7px 14px;
+      font-weight: 700;
+      font-size: 13.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    .dang-method {
+      background: #f8fafc;
+      border-bottom: 1px dashed #cbd5e1;
+      padding: 8px 14px;
+      font-size: 12.8px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    .example-item {
+      padding: 10px 14px;
+      border-bottom: 1px solid #e2e8f0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .example-item:last-child { border-bottom: none; }
+
+    .question-item {
+      padding: 9px 10px;
+      border-bottom: 1px dashed #e2e8f0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .question-item:last-child { border-bottom: none; }
+
+    .write-lines {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent,
+        transparent 21px,
+        #cbd5e1 22px
+      );
+      height: 68px;
+      margin-top: 6px;
+      border-radius: 2px;
     }
 
-    /* Chuẩn in A4 */
-    @media print {
-      @page {
-        size: A4;
-        margin: 13mm 14mm 14mm 14mm;
-      }
+    .short-answer-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1.5px solid #64748b;
+      border-radius: 4px;
+      padding: 2px 10px;
+      min-width: 110px;
+      height: 26px;
+      background: #fff;
+      font-size: 12px;
+      color: #475569;
+    }
 
+    .katex { font-size: 1.03em; }
+    .katex-display { margin: 0.45em 0 !important; overflow-x: auto; }
+
+    /* QR Answer Box */
+    .qr-answer-strip {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border: 1.5px dashed var(--grade-border);
+      background: var(--grade-bg);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .qr-box {
+      background: #fff;
+      padding: 4px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 82px;
+      height: 82px;
+      shrink: 0;
+    }
+    .qr-box img, .qr-box canvas {
+      width: 74px !important;
+      height: 74px !important;
+      display: block;
+    }
+    .color-swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px #cbd5e1;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .color-swatch:hover { transform: scale(1.15); }
+    .color-swatch.active { box-shadow: 0 0 0 2px #0f172a; transform: scale(1.12); }
+
+    /* Cover page for full book print */
+    .book-cover {
+      border: 3px double var(--grade-color);
+      padding: 24mm 16mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      min-height: 260mm;
+      background: linear-gradient(160deg, #ffffff 60%, var(--grade-bg) 100%);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Print Styles */
+    @page {
+      size: A4 portrait;
+      margin: 13mm 12mm 15mm 12mm;
+    }
+    @media print {
       html, body {
         background: #ffffff !important;
-        color: #000000 !important;
-        font-size: 10.5pt;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-
-      .print-hidden {
-        display: none !important;
-      }
-
-      .sheet-page {
-        box-shadow: none !important;
         margin: 0 !important;
         padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print { display: none !important; }
+      #app-shell { display: block !important; height: auto !important; overflow: visible !important; }
+      #main-scroll {
+        padding: 0 !important;
+        overflow: visible !important;
+        height: auto !important;
+        background: #ffffff !important;
+      }
+      .a4-paper {
         max-width: 100% !important;
-        border: none !important;
-      }
-
-      .print-only-header {
-        display: block !important;
-      }
-
-      .kt-card,
-      .vd-card {
-        break-inside: avoid;
-        page-break-inside: avoid;
-        border-color: #94a3b8 !important;
+        width: 100% !important;
+        min-height: auto !important;
         box-shadow: none !important;
-      }
-
-      /* Giao diện đề thi chuẩn THPT khi in cho câu hỏi bài tập */
-      .question-card {
-        break-inside: avoid;
-        page-break-inside: avoid;
-        border: none !important;
         border-radius: 0 !important;
-        background: transparent !important;
-        box-shadow: none !important;
-        padding: 2px 0 6px 0 !important;
         margin: 0 !important;
+        padding: 0 !important;
+        page-break-after: always;
+        break-after: page;
       }
-
-      .question-list {
-        row-gap: 4px !important;
+      .a4-paper:last-child {
+        page-break-after: auto;
+        break-after: auto;
       }
-
-      .exam-stem {
-        font-size: 11pt !important;
-        line-height: 1.42 !important;
-        color: #000 !important;
-        text-align: justify;
-      }
-
-      .exam-options-grid {
-        margin-top: 2px !important;
-        column-gap: 8px !important;
-        row-gap: 2px !important;
-      }
-
-      .exam-option-cell {
-        border: none !important;
-        background: transparent !important;
-        padding: 1px 2px !important;
-        font-size: 11pt !important;
-        line-height: 1.38 !important;
-        color: #000 !important;
-        border-radius: 0 !important;
-      }
-
-      .exam-option-cell.is-correct-teacher {
-        color: #b91c1c !important;
-        text-decoration: underline;
-        text-underline-offset: 2px;
-      }
-
-      .exam-grid-4 {
-        display: grid !important;
-        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-      }
-
-      .exam-grid-2 {
-        display: grid !important;
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-      }
-
-      .exam-grid-1 {
-        display: grid !important;
-        grid-template-columns: minmax(0, 1fr) !important;
-      }
-
-      .exam-section-title {
-        font-size: 11pt !important;
-        font-weight: 800 !important;
-        color: #000 !important;
-        text-transform: none !important;
-        letter-spacing: 0 !important;
-        padding-top: 6px !important;
-        padding-bottom: 2px !important;
-      }
-
-      .exam-ds-table {
-        border: none !important;
-        margin-top: 2px !important;
-      }
-
-      .exam-ds-table td {
-        padding: 1.5px 4px !important;
-        font-size: 11pt !important;
-        line-height: 1.38 !important;
-        border-bottom: none !important;
-        background: transparent !important;
-      }
-
-      .exam-inline-badge {
-        display: none !important;
-      }
-
-      .dang-heading {
-        break-after: avoid;
-        page-break-after: avoid;
-      }
-
-      img {
-        max-height: 95mm !important;
-      }
-    }
-
-    .print-only-header {
-      display: none;
+      .dang-card { border-color: #94a3b8 !important; }
+      .katex-display { overflow: visible !important; }
     }
   </style>
 </head>
-<body class="min-h-screen">
-  <!-- Thanh công cụ trên cùng (ẩn khi in) -->
-  <header class="print-hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-sm shrink-0">
+<body class="grade-10 antialiased">
+  <div id="app-shell" class="h-screen flex flex-col overflow-hidden">
+    <!-- TOP BAR -->
+    <header class="no-print bg-white border-b border-slate-200 px-3 sm:px-4 h-14 flex items-center justify-between gap-2 shrink-0 z-30">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="btn-toggle-sidebar" class="p-2 rounded-lg hover:bg-slate-100 text-slate-700 lg:hidden" title="Mở mục lục">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div class="w-8 h-8 rounded-lg grade-accent-bg text-white flex items-center justify-center font-extrabold text-sm shrink-0">
           ∑
         </div>
         <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">Ngân Hàng Ôn Tập Toán THPT</h1>
-          <p id="statusText" class="text-xs text-slate-500 truncate">Dữ liệu xem trước từ tab Khoi12 (36 mục)</p>
+          <div class="font-bold text-sm text-slate-900 truncate leading-tight">Sách Bài Tập Toán KNTT</div>
+          <div class="text-[11px] text-slate-500 truncate hidden sm:block">Toán 10 · 11 · 12 — In PDF &amp; Kho Google Sheet</div>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 flex-wrap">
-        <button
-          id="btnModeStudent"
-          type="button"
-          class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border transition"
-        >
-          Bản Học sinh
+      <!-- Grade Tabs -->
+      <div class="flex items-center bg-slate-100 p-1 rounded-lg gap-0.5 shrink-0">
+        <button data-grade="10" class="grade-tab px-2.5 sm:px-3 py-1 rounded-md text-xs font-bold transition">Toán 10</button>
+        <button data-grade="11" class="grade-tab px-2.5 sm:px-3 py-1 rounded-md text-xs font-bold transition">Toán 11</button>
+        <button data-grade="12" class="grade-tab px-2.5 sm:px-3 py-1 rounded-md text-xs font-bold transition">Toán 12</button>
+      </div>
+
+      <!-- Action Controls -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-mode-toggle" class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition" title="Chuyển bản Học sinh / Giáo viên">
+          <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline" id="mode-label">Bản GV</span>
         </button>
-        <button
-          id="btnModeTeacher"
-          type="button"
-          class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border transition"
-        >
-          Bản Giáo viên
+        <button id="btn-open-editor" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition" title="Thêm/Sửa nội dung bài học">
+          <i data-lucide="pen-line" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">Soạn bài</span>
         </button>
-        <button
-          id="btnToggleSync"
-          type="button"
-          class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition"
-        >
-          Đồng bộ Sheet
+        <button id="btn-quick-sync" class="px-2.5 py-1.5 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-semibold flex items-center gap-1.5 transition" title="Đồng bộ dữ liệu từ Google Sheet về HTML">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Đồng bộ Sheet</span>
         </button>
-        <button
-          id="btnPrint"
-          type="button"
-          class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition"
-        >
-          In / Xuất PDF (A4)
+        <button id="btn-open-sheet" class="px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold flex items-center gap-1.5 transition" title="Cấu hình Kho Google Sheet & Sao lưu">
+          <i data-lucide="database" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">Kho Sheet</span>
+        </button>
+        <button id="btn-open-print" class="px-3 py-1.5 rounded-lg grade-accent-bg hover:opacity-90 text-white text-xs font-bold flex items-center gap-1.5 transition shadow-sm" title="Tùy chọn & In PDF">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+          <span>In PDF</span>
         </button>
       </div>
-    </div>
+    </header>
 
-    <!-- Khung nhập URL Apps Script (mở/đóng) -->
-    <div id="syncPanel" class="hidden border-t border-slate-200 bg-slate-50">
-      <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
-        <input
-          id="sheetUrlInput"
-          type="url"
-          placeholder="Dán link Web App Google Apps Script (https://script.google.com/macros/s/.../exec)"
-          class="flex-1 px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-        <div class="flex gap-2">
-          <button
-            id="btnSyncNow"
-            type="button"
-            class="px-4 py-2 text-sm font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition shrink-0"
-          >
-            Tải dữ liệu
-          </button>
-          <button
-            id="btnUseDemo"
-            type="button"
-            class="px-3 py-2 text-sm font-semibold rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 transition shrink-0"
-          >
-            Dùng dữ liệu mẫu
-          </button>
-        </div>
-      </div>
-      <p id="syncMessage" class="max-w-5xl mx-auto px-4 pb-2.5 text-xs text-slate-600"></p>
-    </div>
+    <!-- MAIN BODY -->
+    <div class="flex flex-1 overflow-hidden relative">
+      <!-- Backdrop mobile -->
+      <div id="sidebar-backdrop" class="no-print fixed inset-0 bg-slate-900/40 z-20 hidden lg:hidden"></div>
 
-    <!-- Bộ lọc Chương / Bài / Dạng / Loại / Mức độ -->
-    <div class="border-t border-slate-100 bg-white">
-      <div class="max-w-5xl mx-auto px-4 py-2.5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-        <select id="filterKhoi" class="px-2.5 py-1.5 text-xs sm:text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500">
-          <option value="">Tất cả khối</option>
-        </select>
-        <select id="filterChuong" class="px-2.5 py-1.5 text-xs sm:text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500">
-          <option value="">Tất cả chương</option>
-        </select>
-        <select id="filterBai" class="px-2.5 py-1.5 text-xs sm:text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500">
-          <option value="">Tất cả bài</option>
-        </select>
-        <select id="filterDang" class="px-2.5 py-1.5 text-xs sm:text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500">
-          <option value="">Tất cả dạng</option>
-        </select>
-        <select id="filterLoai" class="px-2.5 py-1.5 text-xs sm:text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500">
-          <option value="">Tất cả loại</option>
-          <option value="kien_thuc">Kiến thức</option>
-          <option value="vi_du">Ví dụ</option>
-          <option value="trac_nghiem">Trắc nghiệm</option>
-          <option value="dung_sai">Đúng / Sai</option>
-          <option value="tra_loi_ngan">Trả lời ngắn</option>
-          <option value="tu_luan">Tự luận</option>
-        </select>
-        <div class="flex gap-1.5">
-          <select id="filterMucDo" class="flex-1 min-w-0 px-2 py-1.5 text-xs sm:text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500">
-            <option value="">Mức độ</option>
-            <option value="NB">NB</option>
-            <option value="TH">TH</option>
-            <option value="VD">VD</option>
-            <option value="VDC">VDC</option>
-          </select>
-          <button
-            id="btnResetFilters"
-            type="button"
-            title="Đặt lại bộ lọc"
-            class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-600 transition shrink-0"
-          >
-            ↺
-          </button>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- Toast thông báo nội bộ -->
-  <div id="toast" class="print-hidden fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg"></div>
-
-  <!-- Khung trang A4 xem trước -->
-  <main class="max-w-5xl mx-auto px-3 sm:px-6 py-6">
-    <article class="sheet-page rounded-2xl border border-slate-200 p-5 sm:p-10">
-      <!-- Tiêu đề chỉ hiện khi in -->
-      <div class="print-only-header border-b-2 border-slate-800 pb-3 mb-5">
-        <div class="flex justify-between items-baseline gap-4">
-          <div>
-            <p class="text-xs font-bold uppercase tracking-wider text-slate-600" id="printHeaderKhoi">TOÁN 12 • TÀI LIỆU ÔN TẬP</p>
-            <h2 class="text-lg font-extrabold text-slate-900" id="printHeaderBai">Bài 1: Tính đơn điệu và cực trị của hàm số</h2>
+      <!-- SIDEBAR TOC -->
+      <aside id="sidebar" class="no-print w-72 sm:w-80 bg-white border-r border-slate-200 flex flex-col shrink-0 z-30 fixed lg:static inset-y-0 left-0 transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+        <div class="p-3 border-b border-slate-100 space-y-2">
+          <div class="flex items-center justify-between">
+            <span id="sidebar-grade-title" class="text-xs font-extrabold uppercase tracking-wider grade-accent-text">Mục lục Toán 10</span>
+            <span id="sidebar-stats" class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full"></span>
           </div>
-          <span class="text-xs font-bold px-2.5 py-1 rounded border border-slate-400" id="printHeaderMode">BẢN HỌC SINH</span>
+          <div class="relative">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5"></i>
+            <input id="search-lesson" type="text" placeholder="Tìm bài học, chương..." class="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/30" />
+          </div>
+          <div class="flex items-center gap-1 text-[11px]">
+            <button data-filter="all" class="toc-filter flex-1 py-1 rounded font-semibold bg-slate-800 text-white">Tất cả</button>
+            <button data-filter="ready" class="toc-filter flex-1 py-1 rounded font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Đã có nội dung</button>
+          </div>
         </div>
-        <div class="mt-2 flex justify-between text-xs text-slate-600">
-          <span>Họ và tên: ..............................................................</span>
-          <span>Lớp: ....................</span>
+        <div id="toc-list" class="flex-1 overflow-y-auto p-2 space-y-2"></div>
+        <div class="p-2.5 border-t border-slate-100 bg-slate-50 text-[11px] text-slate-500 flex items-center justify-between">
+          <span class="truncate" id="sync-status-badge">💾 Lưu cục bộ (trình duyệt)</span>
+          <button id="btn-open-settings" class="text-slate-600 hover:text-slate-900 font-semibold underline shrink-0 ml-2">Thông tin sách</button>
         </div>
+      </aside>
+
+      <!-- MAIN WORKBOOK VIEWER -->
+      <main id="main-scroll" class="flex-1 overflow-y-auto p-3 sm:p-6 bg-slate-200/80">
+        <!-- Quick inline toolbar above sheet -->
+        <div id="paper-toolbar" class="no-print max-w-[210mm] mx-auto mb-3 flex flex-wrap items-center justify-between gap-2 bg-white/90 backdrop-blur px-3 py-2 rounded-lg border border-slate-200/80 shadow-sm text-xs">
+          <div class="flex items-center gap-2 text-slate-600">
+            <span id="lesson-badge" class="px-2 py-0.5 rounded font-bold text-white grade-accent-bg">Lớp 10</span>
+            <span id="lesson-status-pill" class="font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">Đã có nội dung mẫu</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-md px-2 py-1" title="Đổi màu sắc đề mục">
+              <span class="text-[11px] font-semibold text-slate-600">Màu mục:</span>
+              <button type="button" data-color="#0f766e" class="color-swatch" style="background:#0f766e" title="Xanh ngọc"></button>
+              <button type="button" data-color="#1d4ed8" class="color-swatch" style="background:#1d4ed8" title="Xanh dương"></button>
+              <button type="button" data-color="#6d28d9" class="color-swatch" style="background:#6d28d9" title="Tím"></button>
+              <button type="button" data-color="#be123c" class="color-swatch" style="background:#be123c" title="Đỏ đô"></button>
+              <button type="button" data-color="#c2410c" class="color-swatch" style="background:#c2410c" title="Cam đất"></button>
+              <button type="button" data-color="#15803d" class="color-swatch" style="background:#15803d" title="Xanh lá"></button>
+              <button type="button" data-color="#1e293b" class="color-swatch" style="background:#1e293b" title="Xanh than"></button>
+              <input id="input-custom-color" type="color" value="#0f766e" class="w-5 h-5 p-0 border-0 rounded cursor-pointer bg-transparent" title="Tự chọn màu bất kỳ" />
+            </div>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer text-slate-700 font-medium">
+              <input id="chk-show-qr" type="checkbox" checked class="rounded border-slate-300" />
+              <span>QR đáp án</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer text-slate-700 font-medium">
+              <input id="chk-compact" type="checkbox" class="rounded border-slate-300" />
+              <span>Tiết kiệm giấy</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer text-slate-700 font-medium">
+              <input id="chk-write-lines" type="checkbox" checked class="rounded border-slate-300" />
+              <span>Dòng kẻ HS</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="workbook-render-area"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: GOOGLE SHEET WAREHOUSE -->
+  <div id="modal-sheet" class="no-print fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-3">
+    <div class="bg-white rounded-xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-emerald-50">
+        <div class="flex items-center gap-2">
+          <i data-lucide="database" class="w-5 h-5 text-emerald-700"></i>
+          <div>
+            <h2 class="font-bold text-sm text-emerald-950">Kho Google Sheet Lưu Trữ &amp; Đồng Bộ</h2>
+            <p class="text-[11px] text-emerald-700">Kết nối Apps Script để lưu trữ toàn bộ bài học, dạng toán và ngân hàng câu hỏi</p>
+          </div>
+        </div>
+        <button data-close="modal-sheet" class="p-1.5 rounded-lg hover:bg-emerald-100 text-emerald-900"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
 
-      <!-- Thanh thống kê nhanh trên màn hình -->
-      <div id="summaryBar" class="print-hidden mb-6 flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200">
-        <div class="flex flex-wrap gap-2 text-xs" id="statBadges"></div>
-        <input
-          id="searchInput"
-          type="search"
-          placeholder="Tìm theo từ khóa hoặc mã ID..."
-          class="w-full sm:w-64 px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
+      <!-- Tabs -->
+      <div class="flex border-b border-slate-200 px-4 bg-slate-50 text-xs font-semibold gap-1">
+        <button data-sheet-tab="connect" class="sheet-tab-btn px-3 py-2.5 border-b-2 border-emerald-600 text-emerald-700">1. Kết nối &amp; Đồng bộ</button>
+        <button data-sheet-tab="schema" class="sheet-tab-btn px-3 py-2.5 border-b-2 border-transparent text-slate-600">2. Cấu trúc 4 tab Sheet</button>
+        <button data-sheet-tab="script" class="sheet-tab-btn px-3 py-2.5 border-b-2 border-transparent text-slate-600">3. Mã Code.gs (Apps Script)</button>
+        <button data-sheet-tab="backup" class="sheet-tab-btn px-3 py-2.5 border-b-2 border-transparent text-slate-600">4. Xuất/Nhập CSV &amp; JSON</button>
       </div>
 
-      <!-- Nội dung chính được render theo Chương → Bài → Dạng -->
-      <div id="contentRoot" class="space-y-8"></div>
-    </article>
-  </main>
+      <div class="p-5 overflow-y-auto flex-1 text-xs space-y-4">
+        <!-- Tab 1: Connect -->
+        <div id="sheet-panel-connect" class="sheet-panel space-y-4">
+          <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 text-amber-900 leading-relaxed">
+            <strong>Lưu ý nhanh:</strong> File HTML hoạt động đầy đủ ngay trên máy bạn (lưu tạm bằng trình duyệt). Khi cần đồng bộ đám mây với Google Sheet của riêng bạn, hãy dán URL Web App (triển khai từ tab <em>Mã Code.gs</em>) vào ô bên dưới.
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">URL Google Apps Script Web App:</label>
+            <input id="input-gas-url" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-save-gas" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-semibold flex items-center gap-1.5">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i> Lưu cấu hình URL
+            </button>
+            <button id="btn-pull-sheet" class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold flex items-center gap-1.5">
+              <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i> Tải từ Sheet về máy
+            </button>
+            <button id="btn-push-sheet" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold flex items-center gap-1.5">
+              <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i> Đẩy dữ liệu lên Sheet
+            </button>
+          </div>
+          <div id="gas-log" class="bg-slate-900 text-emerald-300 font-mono text-[11px] p-3 rounded-lg min-h-[70px] whitespace-pre-wrap">Sẵn sàng. Chưa có thao tác đồng bộ nào.</div>
+        </div>
+
+        <!-- Tab 2: Schema -->
+        <div id="sheet-panel-schema" class="sheet-panel hidden space-y-3">
+          <p class="text-slate-600">File HTML đã đồng bộ khớp đúng cấu trúc bảng tính <strong>NganHang_BaiTap_OnTap</strong> gồm 3 tab <code>Khoi10</code>, <code>Khoi11</code>, <code>Khoi12</code> với 14 cột chuẩn (A–N):</p>
+          <div class="border border-slate-200 rounded-lg p-3 bg-slate-50 font-mono text-[11px] leading-relaxed">
+            ID | Khoi | Chuong | Bai | Dang | ThuTu | Loai | MucDo | CauHoi | DapAn | DapAnDung | LoiGiai | HinhAnh | HienThi
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div class="border border-slate-200 rounded-lg p-3">
+              <div class="font-bold text-slate-800 mb-1">Quy ước cột <code>ID</code></div>
+              <div class="text-slate-600"><code>12b11_kienthuc_01</code>, <code>12b11_vidu_01</code>, <code>12b11_tracnghiem_01</code>, <code>12b11_dungsai_01</code>, <code>12b11_traloingan_01</code></div>
+            </div>
+            <div class="border border-slate-200 rounded-lg p-3">
+              <div class="font-bold text-slate-800 mb-1">Quy ước cột <code>Loai</code> &amp; <code>DapAn</code></div>
+              <div class="text-slate-600"><code>kienthuc</code>, <code>vidu</code>, <code>tracnghiem</code>, <code>dungsai</code>, <code>traloingan</code>. Các lựa chọn A/B/C/D hoặc a/b/c/d phân tách bằng <code> | </code>.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Code.gs -->
+        <div id="sheet-panel-script" class="sheet-panel hidden space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-slate-700 font-semibold">Dán vào Google Sheet → Tiện ích mở rộng → Apps Script → Deploy Web App (Ai cũng có quyền truy cập)</span>
+            <button id="btn-copy-gas" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold flex items-center gap-1.5">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Sao chép Code.gs
+            </button>
+          </div>
+          <pre id="gas-code-block" class="bg-slate-900 text-slate-100 p-3 rounded-lg text-[11px] overflow-x-auto max-h-[360px] font-mono leading-relaxed"></pre>
+        </div>
+
+        <!-- Tab 4: CSV & JSON Backup -->
+        <div id="sheet-panel-backup" class="sheet-panel hidden space-y-4">
+          <div>
+            <h3 class="font-bold text-slate-800 mb-2">Xuất file CSV (mở trực tiếp bằng Google Sheets / Excel)</h3>
+            <div class="flex flex-wrap gap-2">
+              <button data-csv="MUCLUC" class="btn-export-csv px-3 py-2 border border-slate-300 rounded-lg hover:bg-slate-50 font-semibold">⬇ MUCLUC.csv</button>
+              <button data-csv="LYTHUYET" class="btn-export-csv px-3 py-2 border border-slate-300 rounded-lg hover:bg-slate-50 font-semibold">⬇ LYTHUYET.csv</button>
+              <button data-csv="DANG_VIDU" class="btn-export-csv px-3 py-2 border border-slate-300 rounded-lg hover:bg-slate-50 font-semibold">⬇ DANG_VIDU.csv</button>
+              <button data-csv="BAITAP_VD" class="btn-export-csv px-3 py-2 border border-slate-300 rounded-lg hover:bg-slate-50 font-semibold">⬇ BAITAP_VD.csv</button>
+            </div>
+          </div>
+          <div class="border-t border-slate-200 pt-3">
+            <h3 class="font-bold text-slate-800 mb-2">Sao lưu / Phục hồi toàn bộ kho dữ liệu (JSON)</h3>
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-export-json" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-lg font-semibold flex items-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Tải bản sao lưu JSON
+              </button>
+              <label class="px-3.5 py-2 bg-blue-50 border border-blue-300 text-blue-800 hover:bg-blue-100 rounded-lg font-semibold cursor-pointer flex items-center gap-1.5">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i> Nhập file JSON
+                <input id="input-import-json" type="file" accept=".json" class="hidden" />
+              </label>
+              <button id="btn-reset-demo" class="px-3.5 py-2 bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 rounded-lg font-semibold">
+                Khôi phục dữ liệu mẫu
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: QUICK LESSON EDITOR -->
+  <div id="modal-editor" class="no-print fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-3">
+    <div class="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="font-bold text-sm text-slate-900">Soạn nội dung bài học</h2>
+          <p id="editor-lesson-name" class="text-[11px] text-slate-500"></p>
+        </div>
+        <button data-close="modal-editor" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="flex border-b border-slate-200 px-4 bg-slate-50 text-xs font-semibold gap-1">
+        <button data-ed-tab="theory" class="ed-tab-btn px-3 py-2 border-b-2 border-teal-600 text-teal-700">+ Kiến thức trọng tâm</button>
+        <button data-ed-tab="example" class="ed-tab-btn px-3 py-2 border-b-2 border-transparent text-slate-600">+ Dạng / Ví dụ</button>
+        <button data-ed-tab="exercise" class="ed-tab-btn px-3 py-2 border-b-2 border-transparent text-slate-600">+ Bài tập vận dụng</button>
+      </div>
+      <div class="p-5 overflow-y-auto flex-1 text-xs space-y-3">
+        <!-- Theory form -->
+        <div id="ed-panel-theory" class="ed-panel space-y-3">
+          <div>
+            <label class="block font-bold mb-1">Tiêu đề mục kiến thức</label>
+            <input id="ed-th-title" type="text" placeholder="VD: 1. Định nghĩa mệnh đề" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Nội dung (hỗ trợ LaTeX $...$ và $$...$$)</label>
+            <textarea id="ed-th-body" rows="4" placeholder="Nhập định nghĩa, công thức, tính chất..." class="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono"></textarea>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Lưu ý / Mẹo nhớ (tùy chọn)</label>
+            <input id="ed-th-note" type="text" placeholder="VD: Học sinh thường quên điều kiện..." class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+          <button id="btn-add-theory" class="px-4 py-2 rounded-lg grade-accent-bg text-white font-bold">Thêm mục lý thuyết</button>
+        </div>
+
+        <!-- Example form -->
+        <div id="ed-panel-example" class="ed-panel hidden space-y-3">
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold mb-1">Chọn dạng đã có hoặc nhập mới</label>
+              <input id="ed-ex-dang" type="text" placeholder="VD: Dạng 1: Tìm khoảng đơn điệu" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Tiêu đề ví dụ</label>
+              <input id="ed-ex-title" type="text" placeholder="VD: Ví dụ 1 (Mức độ: Thông hiểu)" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Phương pháp giải (chỉ cần nhập khi tạo dạng mới)</label>
+            <input id="ed-ex-method" type="text" placeholder="VD: B1: Tìm tập xác định. B2: Tính y'..." class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Đề bài ví dụ</label>
+            <textarea id="ed-ex-q" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono"></textarea>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Lời giải chi tiết</label>
+            <textarea id="ed-ex-sol" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono"></textarea>
+          </div>
+          <button id="btn-add-example" class="px-4 py-2 rounded-lg grade-accent-bg text-white font-bold">Thêm ví dụ vào dạng</button>
+        </div>
+
+        <!-- Exercise form -->
+        <div id="ed-panel-exercise" class="ed-panel hidden space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold mb-1">Loại câu hỏi</label>
+              <select id="ed-q-type" class="w-full px-3 py-2 border border-slate-300 rounded-lg">
+                <option value="MCQ">Trắc nghiệm nhiều lựa chọn (A/B/C/D)</option>
+                <option value="TF">Trắc nghiệm Đúng / Sai (4 ý a,b,c,d)</option>
+                <option value="SA">Trả lời ngắn (điền đáp số)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Mức độ</label>
+              <select id="ed-q-level" class="w-full px-3 py-2 border border-slate-300 rounded-lg">
+                <option value="Nhận biết">Nhận biết</option>
+                <option value="Thông hiểu">Thông hiểu</option>
+                <option value="Vận dụng">Vận dụng</option>
+                <option value="Vận dụng cao">Vận dụng cao</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Đề bài</label>
+            <textarea id="ed-q-stem" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono"></textarea>
+          </div>
+          <div id="ed-q-opts-wrap" class="grid sm:grid-cols-2 gap-2">
+            <input id="ed-q-a" type="text" placeholder="Phương án A / Ý a)" class="px-3 py-1.5 border border-slate-300 rounded-lg" />
+            <input id="ed-q-b" type="text" placeholder="Phương án B / Ý b)" class="px-3 py-1.5 border border-slate-300 rounded-lg" />
+            <input id="ed-q-c" type="text" placeholder="Phương án C / Ý c)" class="px-3 py-1.5 border border-slate-300 rounded-lg" />
+            <input id="ed-q-d" type="text" placeholder="Phương án D / Ý d)" class="px-3 py-1.5 border border-slate-300 rounded-lg" />
+          </div>
+          <div class="grid sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block font-bold mb-1">Đáp án đúng (VD: A hoặc Đ,S,Đ,S hoặc 4,5)</label>
+              <input id="ed-q-ans" type="text" placeholder="A" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Lời giải / Gợi ý</label>
+              <input id="ed-q-sol" type="text" placeholder="Hướng dẫn ngắn gọn..." class="w-full px-3 py-1.5 border border-slate-300 rounded-lg" />
+            </div>
+          </div>
+          <button id="btn-add-exercise" class="px-4 py-2 rounded-lg grade-accent-bg text-white font-bold">Thêm câu hỏi vận dụng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PRINT OPTIONS -->
+  <div id="modal-print" class="no-print fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-3">
+    <div class="bg-white rounded-xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+        <h2 class="font-bold text-sm text-slate-900">Tùy chọn in A4 / Xuất PDF</h2>
+        <button data-close="modal-print" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-4 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1.5">Phạm vi in:</label>
+          <div class="space-y-2">
+            <label class="flex items-center gap-2 p-2.5 border rounded-lg cursor-pointer hover:bg-slate-50">
+              <input type="radio" name="printScope" value="current" checked />
+              <div>
+                <div class="font-bold">Chỉ bài học đang mở</div>
+                <div class="text-[11px] text-slate-500">In phiếu học tập / chuyên đề lẻ 2–4 trang</div>
+              </div>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 border rounded-lg cursor-pointer hover:bg-slate-50">
+              <input type="radio" name="printScope" value="grade" />
+              <div>
+                <div class="font-bold">Trọn bộ bài đã soạn của Khối hiện tại</div>
+                <div class="text-[11px] text-slate-500">Tự động kèm Trang bìa + Mục lục sách bài tập</div>
+              </div>
+            </label>
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1.5">Phiên bản in:</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center gap-2 p-2.5 border rounded-lg cursor-pointer hover:bg-slate-50">
+              <input type="radio" name="printMode" value="student" checked />
+              <span class="font-semibold">Bản Học sinh</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 border rounded-lg cursor-pointer hover:bg-slate-50">
+              <input type="radio" name="printMode" value="teacher" />
+              <span class="font-semibold">Bản Giáo viên</span>
+            </label>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-500 bg-slate-50 p-2.5 rounded-lg">
+          Mẹo xuất PDF đẹp: Trong hộp thoại in, chọn <strong>Máy in đích: Lưu dưới dạng PDF</strong>, khổ giấy <strong>A4</strong>, bật <strong>Đồ họa nền (Background graphics)</strong>.
+        </p>
+        <div class="flex justify-end gap-2">
+          <button data-close="modal-print" class="px-3.5 py-2 rounded-lg border border-slate-300 font-semibold">Đóng</button>
+          <button id="btn-do-print" class="px-4 py-2 rounded-lg grade-accent-bg text-white font-bold flex items-center gap-1.5">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Tiến hành In / Xuất PDF
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BOOK SETTINGS -->
+  <div id="modal-settings" class="no-print fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-3">
+    <div class="bg-white rounded-xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+        <h2 class="font-bold text-sm text-slate-900">Thông tin bộ sách (Header / Bìa / Footer)</h2>
+        <button data-close="modal-settings" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <div>
+          <label class="block font-bold mb-1">Tên bộ sách / Lớp dạy thêm</label>
+          <input id="cfg-title" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Giáo viên biên soạn</label>
+          <input id="cfg-author" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Đơn vị / Trung tâm / Fanpage</label>
+          <input id="cfg-org" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Năm học</label>
+          <input id="cfg-year" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button data-close="modal-settings" class="px-3.5 py-2 border rounded-lg font-semibold">Hủy</button>
+          <button id="btn-save-settings" class="px-4 py-2 grade-accent-bg text-white rounded-lg font-bold">Lưu thông tin</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="no-print fixed bottom-4 right-4 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
 
   <script>
-    // Dữ liệu nhúng sẵn đồng bộ từ tab Khoi12 của Google Sheet NganHang_BaiTap_OnTap (36 dòng)
-    const EMBEDDED_DATA = [
-      {
-        ID: "12C1B1D0_KT01",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Lý thuyết trọng tâm",
-        ThuTu: 1,
-        Loai: "kien_thuc",
-        MucDo: "",
-        CauHoi: "Định lý tính đơn điệu: Cho $y = f(x)$ có đạo hàm trên $K \\subset \\mathbb{R}$. Nếu $f'(x) > 0$ thì đồng biến; nếu $f'(x) < 0$ thì nghịch biến (mở rộng: cho phép $f'(x) = 0$ tại hữu hạn điểm).",
-        DapAn: "",
-        DapAnDung: "",
-        LoiGiai: "4 bước đọc BBT: tìm nghiệm/điểm KXĐ của $y'$, xét dấu $y'$, xem chiều mũi tên $y$, kết luận khoảng đơn điệu.",
-        HinhAnh: "https://lh3.googleusercontent.com/d/1KGYnkYY4doTgUEO9y9Pn3Dl7T8rtyu-7",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D0_KT02",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Lý thuyết trọng tâm",
-        ThuTu: 2,
-        Loai: "kien_thuc",
-        MucDo: "",
-        CauHoi: "Quy tắc đọc tính đơn điệu trên đồ thị: nhìn từ trái sang phải (theo chiều $x$ tăng); đồ thị đi lên là đồng biến, đi xuống là nghịch biến.",
-        DapAn: "",
-        DapAnDung: "",
-        LoiGiai: "Tách các khoảng tại điểm cực trị (đỉnh, đáy).",
-        HinhAnh: "https://lh3.googleusercontent.com/d/1GrBiUi7Mz0WN0N86KoKIaf8WAz6mvzK5",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D0_KT03",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Lý thuyết trọng tâm",
-        ThuTu: 3,
-        Loai: "kien_thuc",
-        MucDo: "",
-        CauHoi: "Phân biệt cực trị: Điểm cực trị của hàm số ($x_{CĐ}, x_{CT}$), giá trị cực trị ($y_{CĐ}, y_{CT}$), điểm cực trị của đồ thị ($A(x_{CĐ};y_{CĐ}), B(x_{CT};y_{CT})$).",
-        DapAn: "",
-        DapAnDung: "",
-        LoiGiai: "Tránh nhầm hoành độ $x$ với tung độ $y$ khi chọn đáp án.",
-        HinhAnh: "https://lh3.googleusercontent.com/d/1RuqlRoooqZkEWbW622yRkYrB-qzz4Hsw",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_KT01",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 1,
-        Loai: "kien_thuc",
-        MucDo: "",
-        CauHoi: "Đạo hàm nhanh hàm $y = \\frac{ax+b}{cx+d}$ ($ad-bc \\ne 0$).",
-        DapAn: "",
-        DapAnDung: "",
-        LoiGiai: "$y' = \\frac{ad-bc}{(cx+d)^2}$.",
-        HinhAnh: "https://lh3.googleusercontent.com/d/1pLOOgvYnshaGADVeDP4HKiORGbCL_v25",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_KT02",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 2,
-        Loai: "kien_thuc",
-        MucDo: "",
-        CauHoi: "Đạo hàm nhanh hàm $y = \\frac{ax^2+bx+c}{dx+e}$ (hệ số mẫu: $0, d, e$).",
-        DapAn: "",
-        DapAnDung: "",
-        LoiGiai: "Tử số đạo hàm: $adx^2 + 2aex + (be-cd)$.",
-        HinhAnh: "https://lh3.googleusercontent.com/d/1n3pYnaWJdIwK7fdEkFdgeA7C8bdGbFI1",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_VD01",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 2.1,
-        Loai: "vi_du",
-        MucDo: "NB",
-        CauHoi: "Tìm các khoảng đồng biến, nghịch biến và các điểm cực trị của hàm số $y = x^3 - 3x^2 - 9x + 2$.",
-        DapAn: "",
-        DapAnDung: "",
-        LoiGiai: "TXĐ $D = \\mathbb{R}$. $y' = 3x^2 - 6x - 9 = 0 \\iff x = -1$ hoặc $x = 3$. Hàm số đồng biến trên $(-\\infty; -1)$ và $(3; +\\infty)$; nghịch biến trên $(-1; 3)$. CĐ tại $x = -1$ ($y_{CĐ} = 7$), CT tại $x = 3$ ($y_{CT} = -25$).",
-        HinhAnh: "",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_VD02",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 2.2,
-        Loai: "vi_du",
-        MucDo: "TH",
-        CauHoi: "Tìm các điểm cực trị của hàm số $y = \\frac{x^2 + 2x + 2}{x + 1}$.",
-        DapAn: "",
-        DapAnDung: "",
-        LoiGiai: "TXĐ $D = \\mathbb{R} \\setminus \\{-1\\}$. $y' = \\frac{x^2 + 2x}{(x+1)^2} = 0 \\iff x = -2$ hoặc $x = 0$. Hàm số đạt CĐ tại $x = -2$ ($y_{CĐ} = -2$) và đạt CT tại $x = 0$ ($y_{CT} = 2$).",
-        HinhAnh: "",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_TN01",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 3,
-        Loai: "trac_nghiem",
-        MucDo: "NB",
-        CauHoi: "Cho $y = -x^3 + 3x^2 - 3x + 2$. Khẳng định nào đúng?",
-        DapAn: "A. Luôn nghịch biến trên $\\mathbb{R}$||B. Nghịch biến trên $(-\\infty;1)$ và $(1;+\\infty)$||C. Đồng biến trên $(-\\infty;1)$, nghịch biến trên $(1;+\\infty)$||D. Luôn đồng biến trên $\\mathbb{R}$",
-        DapAnDung: "A",
-        LoiGiai: "$y' = -3(x-1)^2 \\le 0, \\forall x \\in \\mathbb{R}$. Chọn A.",
-        HinhAnh: "",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_TN02",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 4,
-        Loai: "trac_nghiem",
-        MucDo: "NB",
-        CauHoi: "Cho $y = -2x^3 + 3x^2 + 2$. Khẳng định nào đúng về tính đơn điệu?",
-        DapAn: "A. Đồng biến trên $(-\\infty;0)$||B. Nghịch biến trên $(-\\infty;0)$ và $(1;+\\infty)$||C. Nghịch biến trên $(0;1)$||D. Nghịch biến trên $(-\\infty;-1)$ và $(0;+\\infty)$",
-        DapAnDung: "B",
-        LoiGiai: "$y' = -6x(x-1) < 0 \\iff x \\in (-\\infty;0) \\cup (1;+\\infty)$. Chọn B.",
-        HinhAnh: "",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_TN03",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 5,
-        Loai: "trac_nghiem",
-        MucDo: "NB",
-        CauHoi: "Khoảng nghịch biến của $y = x^3 + 3x^2 - 9x$ là:",
-        DapAn: "A. $(-\\infty;-3)$||B. $(1;+\\infty)$||C. $(-3;1)$||D. $(-\\infty;-3) \\cup (1;+\\infty)$",
-        DapAnDung: "C",
-        LoiGiai: "$y' = 3(x+3)(x-1) < 0 \\iff -3 < x < 1$. Chọn C.",
-        HinhAnh: "",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_TN04",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 6,
-        Loai: "trac_nghiem",
-        MucDo: "NB",
-        CauHoi: "Hàm số $y = x^3 - 3x$ nghịch biến trên khoảng nào?",
-        DapAn: "A. $(-\\infty;0)$||B. $(-1;1)$||C. $(0;+\\infty)$||D. $(-\\infty;+\\infty)$",
-        DapAnDung: "B",
-        LoiGiai: "$y' = 3x^2 - 3 < 0 \\iff -1 < x < 1$. Chọn B.",
-        HinhAnh: "",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_TN05",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 7,
-        Loai: "trac_nghiem",
-        MucDo: "TH",
-        CauHoi: "Hàm số $y = \\frac{x^2-3x+5}{x+1}$ nghịch biến trên các khoảng nào?",
-        DapAn: "A. $(-\\infty;-4)$ và $(2;+\\infty)$||B. $(-4;2)$||C. $(-\\infty;-1)$ và $(-1;+\\infty)$||D. $(-4;-1)$ và $(-1;2)$",
-        DapAnDung: "D",
-        LoiGiai: "$y' = \\frac{x^2+2x-8}{(x+1)^2} < 0 \\iff x \\in (-4;-1) \\cup (-1;2)$. Chọn D.",
-        HinhAnh: "",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_TN06",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 8,
-        Loai: "trac_nghiem",
-        MucDo: "NB",
-        CauHoi: "Cho $y = x^3 - 3x^2 + 2$. Khẳng định nào đúng?",
-        DapAn: "A. CĐ tại $x=2$, CT tại $x=0$||B. CT tại $x=2$, CĐ tại $x=0$||C. CĐ tại $x=-2$, CT tại $x=0$||D. CĐ tại $x=0$, CT tại $x=-2$",
-        DapAnDung: "B",
-        LoiGiai: "$y' = 3x(x-2) = 0 \\iff x=0$ (CĐ), $x=2$ (CT). Chọn B.",
-        HinhAnh: "",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_TN07",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 9,
-        Loai: "trac_nghiem",
-        MucDo: "TH",
-        CauHoi: "Hàm số nào có đúng hai điểm cực trị?",
-        DapAn: "A. $y = x + \\frac{1}{x+1}$||B. $y = x^3+3x^2+7x-2$||C. $y = -x^4-2x^2+3$||D. $y = x - \\frac{2}{x+1}$",
-        DapAnDung: "A",
-        LoiGiai: "$y' = 1 - \\frac{1}{(x+1)^2} = 0 \\iff x = 0, -2$. Chọn A.",
-        HinhAnh: "",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_TN08",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 10,
-        Loai: "trac_nghiem",
-        MucDo: "NB",
-        CauHoi: "Hàm số nào không có cực trị?",
-        DapAn: "A. $y = 2x + \\frac{2}{x+1}$||B. $y = x^3+3x^2$||C. $y = -x^4+2x^2+3$||D. $y = \\frac{x+1}{x-2}$",
-        DapAnDung: "D",
-        LoiGiai: "Hàm phân thức bậc 1/bậc 1 không có cực trị. Chọn D.",
-        HinhAnh: "",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_TN09",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 11,
-        Loai: "trac_nghiem",
-        MucDo: "NB",
-        CauHoi: "Cho $y = 3x^4 - 6x^2 + 1$. Kết luận nào đúng?",
-        DapAn: "A. $y_{CĐ}=-2$||B. $y_{CĐ}=1$||C. $y_{CT}=-1$||D. $y_{CĐ}=2$",
-        DapAnDung: "B",
-        LoiGiai: "$y' = 12x(x^2-1)$, CĐ tại $x=0 \\implies y_{CĐ}=1$. Chọn B.",
-        HinhAnh: "",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_TN10",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 12,
-        Loai: "trac_nghiem",
-        MucDo: "NB",
-        CauHoi: "Tọa độ điểm cực đại của đồ thị $y = x^3 - 6x^2 + 9x - 1$ là:",
-        DapAn: "A. $(3;0)$||B. $(1;3)$||C. $(1;4)$||D. $(3;1)$",
-        DapAnDung: "B",
-        LoiGiai: "$y' = 3(x-1)(x-3)$, CĐ tại $x=1 \\implies y=3$. Chọn B.",
-        HinhAnh: "",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_TN11",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 13,
-        Loai: "trac_nghiem",
-        MucDo: "NB",
-        CauHoi: "Giá trị cực tiểu của $y = x^4 - 2x^2 + 5$ là:",
-        DapAn: "A. $5$||B. $4$||C. $0$||D. $1$",
-        DapAnDung: "B",
-        LoiGiai: "CT tại $x = \\pm 1 \\implies y_{CT} = 4$. Chọn B.",
-        HinhAnh: "",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_TN12",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 14,
-        Loai: "trac_nghiem",
-        MucDo: "NB",
-        CauHoi: "Cho $y = 2 + \\frac{3}{x-1}$. Mệnh đề nào đúng?",
-        DapAn: "A. Đồng biến trên $(-\\infty;1)$||B. Nghịch biến trên $(-\\infty;1)$ và $(1;+\\infty)$||C. CT tại $x=1$||D. Đồng biến trên $\\mathbb{R}\\setminus\\{1\\}$",
-        DapAnDung: "B",
-        LoiGiai: "$y' = \\frac{-3}{(x-1)^2} < 0, \\forall x \\ne 1$. Chọn B.",
-        HinhAnh: "",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_TN13",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 15,
-        Loai: "trac_nghiem",
-        MucDo: "NB",
-        CauHoi: "Cho $y = -1 - \\frac{2}{x+3}$. Mệnh đề nào đúng?",
-        DapAn: "A. Nghịch biến trên $(-\\infty;-3)$||B. CĐ tại $x=-3$||C. Đồng biến trên $\\mathbb{R}$||D. Đồng biến trên $(-\\infty;-3)$ và $(-3;+\\infty)$",
-        DapAnDung: "D",
-        LoiGiai: "$y' = \\frac{2}{(x+3)^2} > 0, \\forall x \\ne -3$. Chọn D.",
-        HinhAnh: "",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_TN14",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 16,
-        Loai: "trac_nghiem",
-        MucDo: "TH",
-        CauHoi: "Điểm cực tiểu của $y = x + 1 + \\frac{4}{x-2}$ là:",
-        DapAn: "A. $x=0$||B. $x=2$||C. $x=4$||D. $x=-1$",
-        DapAnDung: "C",
-        LoiGiai: "$y' = 1 - \\frac{4}{(x-2)^2} = 0 \\iff x = 0, 4$; đổi dấu âm sang dương qua $x=4$. Chọn C.",
-        HinhAnh: "",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_TN15",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 17,
-        Loai: "trac_nghiem",
-        MucDo: "TH",
-        CauHoi: "Hàm số $y = x - 2 + \\frac{1}{x+1}$ nghịch biến trên khoảng nào?",
-        DapAn: "A. $(-2;-1)$||B. $(0;+\\infty)$||C. $(-\\infty;-2)$||D. $(-1;2)$",
-        DapAnDung: "A",
-        LoiGiai: "$y' = 1 - \\frac{1}{(x+1)^2} < 0 \\iff x \\in (-2;-1) \\cup (-1;0)$. Chọn A.",
-        HinhAnh: "",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_TN16",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 18,
-        Loai: "trac_nghiem",
-        MucDo: "NB",
-        CauHoi: "Cho $y = -x + 3 + \\frac{9}{x-1}$. Khẳng định nào đúng?",
-        DapAn: "A. Hai cực trị tại $x=-2, 4$||B. Không có cực trị, nghịch biến trên $(-\\infty;1)$ và $(1;+\\infty)$||C. Đồng biến trên $(1;+\\infty)$||D. CĐ tại $x=1$",
-        DapAnDung: "B",
-        LoiGiai: "$y' = -1 - \\frac{9}{(x-1)^2} < 0, \\forall x \\ne 1$. Chọn B.",
-        HinhAnh: "",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_TN17",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 19,
-        Loai: "trac_nghiem",
-        MucDo: "NB",
-        CauHoi: "Cho $y = \\frac{2x-1}{x+1}$. Mệnh đề nào đúng?",
-        DapAn: "A. Nghịch biến trên $(-\\infty;-1)$ và $(-1;+\\infty)$||B. Đồng biến trên $(-\\infty;-1)$ và $(-1;+\\infty)$||C. Đồng biến trên $\\mathbb{R}\\setminus\\{-1\\}$||D. CĐ tại $x=-1$",
-        DapAnDung: "B",
-        LoiGiai: "$y' = \\frac{3}{(x+1)^2} > 0, \\forall x \\ne -1$. Chọn B.",
-        HinhAnh: "",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_TN18",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 20,
-        Loai: "trac_nghiem",
-        MucDo: "TH",
-        CauHoi: "Điểm cực đại của $y = \\frac{x^2-3x+3}{x-1}$ là:",
-        DapAn: "A. $x=0$||B. $x=2$||C. $x=1$||D. $x=-1$",
-        DapAnDung: "A",
-        LoiGiai: "$y' = \\frac{x^2-2x}{(x-1)^2} = 0 \\iff x=0, 2$; CĐ tại $x=0$. Chọn A.",
-        HinhAnh: "",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_TN19",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 21,
-        Loai: "trac_nghiem",
-        MucDo: "TH",
-        CauHoi: "Điểm cực trị của đồ thị $y = \\sqrt{1+4x-x^4}$ là:",
-        DapAn: "A. $(1;2)$||B. $(0;1)$||C. $(2;3)$||D. $(3;4)$",
-        DapAnDung: "A",
-        LoiGiai: "$y' = \\frac{4-4x^3}{2\\sqrt{1+4x-x^4}} = 0 \\iff x=1 \\implies y=2$. Chọn A.",
-        HinhAnh: "",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_TN20",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 22,
-        Loai: "trac_nghiem",
-        MucDo: "TH",
-        CauHoi: "Đồ thị $y = x^3 - 2x^2 + ax + b$ có điểm cực trị $A(1;3)$. Giá trị $4a - b$ là:",
-        DapAn: "A. $1$||B. $2$||C. $3$||D. $4$",
-        DapAnDung: "A",
-        LoiGiai: "$y'(1)=0 \\implies a=1$; $y(1)=3 \\implies b=3$; $4a-b=1$. Chọn A.",
-        HinhAnh: "",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_TN21",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 23,
-        Loai: "trac_nghiem",
-        MucDo: "TH",
-        CauHoi: "Gọi $a, b$ là $y_{CĐ}, y_{CT}$ của $y = x^3 - 3x^2 - 2$. Giá trị $2a^2 + b$ là:",
-        DapAn: "A. $-8$||B. $-2$||C. $2$||D. $4$",
-        DapAnDung: "C",
-        LoiGiai: "$a = y(0) = -2$, $b = y(2) = -6 \\implies 2(-2)^2 - 6 = 2$. Chọn C.",
-        HinhAnh: "",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_TN22",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 24,
-        Loai: "trac_nghiem",
-        MucDo: "NB",
-        CauHoi: "Hàm $y = x^4 - 5x^2 + 3$ đạt cực trị tại $x_1, x_2, x_3$. Tích $x_1x_2x_3$ là:",
-        DapAn: "A. $0$||B. $5$||C. $1$||D. $3$",
-        DapAnDung: "A",
-        LoiGiai: "$y'=0$ luôn có nghiệm $x=0$ nên tích bằng $0$. Chọn A.",
-        HinhAnh: "",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_TN23",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 25,
-        Loai: "trac_nghiem",
-        MucDo: "NB",
-        CauHoi: "Cho $y = x^3 + 3x^2 - 9x + 15$. (Gốc dán nhầm dưới mục Đ/S, tô đỏ cả A và C).",
-        DapAn: "A. Nghịch biến trên $(-3;1)$||B. Đồng biến trên $\\mathbb{R}$||C. Đồ thị có hai điểm cực trị||D. Đồng biến trên $(-3;+\\infty)$",
-        DapAnDung: "A",
-        LoiGiai: "$y' = 3(x+3)(x-1)$. Cả A và C đều đúng theo đề gốc (cần sửa 1 phương án nhiễu khi ra đề).",
-        HinhAnh: "",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_TN24",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 26,
-        Loai: "trac_nghiem",
-        MucDo: "NB",
-        CauHoi: "Cho $y = -x^3 - x^2 + 5x + 4$.",
-        DapAn: "A. Nghịch biến trên $(-\\frac{5}{3};1)$||B. Đồng biến trên $(-\\frac{5}{3};1)$||C. Đồng biến trên $(-\\infty;-\\frac{5}{3})$||D. Đồng biến trên $(1;+\\infty)$",
-        DapAnDung: "B",
-        LoiGiai: "$y' = -3x^2-2x+5 > 0 \\iff -\\frac{5}{3}<x<1$. Đã sửa lỗi lặp \"B. B.\". Chọn B.",
-        HinhAnh: "",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_TN25",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 27,
-        Loai: "trac_nghiem",
-        MucDo: "NB",
-        CauHoi: "Cho $y = \\frac{3x-1}{-4+2x}$.",
-        DapAn: "A. Luôn nghịch biến trên $\\mathbb{R}$||B. Luôn đồng biến trên từng khoảng XĐ||C. Đồ thị không có cực trị||D. Nghịch biến trên $(-\\infty;-2)$ và $(-2;+\\infty)$",
-        DapAnDung: "C",
-        LoiGiai: "$y' = \\frac{-10}{(2x-4)^2} < 0, \\forall x \\ne 2$; D sai vì ghi $-2$ thay vì $2$. Chọn C.",
-        HinhAnh: "",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_TN26",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 28,
-        Loai: "trac_nghiem",
-        MucDo: "TH",
-        CauHoi: "Cho $y = \\sqrt{3x^2 - x^3}$. (Gốc tô đỏ cả A và D).",
-        DapAn: "A. Đồng biến trên $(0;2)$||B. Đồng biến trên $(-\\infty;0);(2;3)$||C. Nghịch biến trên $(-\\infty;0);(2;3)$||D. Đồ thị có hai cực trị",
-        DapAnDung: "A",
-        LoiGiai: "TXĐ $(-\\infty;3]$; $y'>0$ trên $(0;2)$; có CT tại $x=0$ và CĐ tại $x=2$. Cả A và D đúng theo đề gốc.",
-        HinhAnh: "",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_TN27",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 29,
-        Loai: "trac_nghiem",
-        MucDo: "NB",
-        CauHoi: "Cho $y = x^4 - 2x^2 + 3$. Khẳng định nào đúng?",
-        DapAn: "A. Ba điểm cực trị||B. Đúng 2 điểm cực trị||C. Không có cực trị||D. Đúng 1 điểm cực trị",
-        DapAnDung: "A",
-        LoiGiai: "$y' = 4x(x^2-1) = 0$ có 3 nghiệm. Chọn A.",
-        HinhAnh: "",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_DS01",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 30,
-        Loai: "dung_sai",
-        MucDo: "TH",
-        CauHoi: "(THPT 2026) Cho $f(x) = \\frac{1}{3}x^3 - 5x^2 + 9x + 8$. Đúng hay sai?",
-        DapAn: "a) $f'(x) = x^2 - 10x + 9$||b) $f'(x)=0$ có tập nghiệm $\\{1;9\\}$||c) Nghịch biến trên $(1;9)$||d) $y_{CT} = \\frac{37}{3}$",
-        DapAnDung: "D,D,D,S",
-        LoiGiai: "a,b,c) Đúng; d) Sai vì $y_{CT}=f(9)=-73$.",
-        HinhAnh: "",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_DS02",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 31,
-        Loai: "dung_sai",
-        MucDo: "NB",
-        CauHoi: "Cho $f(x) = x^3 - 3x^2 + 2$. Đúng hay sai?",
-        DapAn: "a) $f'(x) = 3x^2 - 6x$||b) $f'(x)=0$ có tập nghiệm $\\{0;2\\}$||c) Nghịch biến trên $(0;2)$||d) $y_{CT} = 2$",
-        DapAnDung: "D,D,D,S",
-        LoiGiai: "a,b,c) Đúng; d) Sai vì $y_{CT}=f(2)=-2$.",
-        HinhAnh: "",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_DS03",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 32,
-        Loai: "dung_sai",
-        MucDo: "NB",
-        CauHoi: "Cho $f(x) = \\frac{2x+1}{x-1}$. Đúng hay sai?",
-        DapAn: "a) $f'(x) = \\frac{-3}{(x-1)^2}, x \\ne 1$||b) $f'(x)=0$ vô nghiệm trên TXĐ||c) Nghịch biến trên $(-\\infty;1)$ và $(1;+\\infty)$||d) $y_{CT} = 2$",
-        DapAnDung: "D,D,D,S",
-        LoiGiai: "a,b,c) Đúng; d) Sai vì hàm bậc 1/bậc 1 không có cực trị.",
-        HinhAnh: "",
-        HienThi: true
-      },
-      {
-        ID: "12C1B1D3_DS04",
-        Khoi: "12",
-        Chuong: "Chương 1: Ứng dụng đạo hàm",
-        Bai: "Bài 1: Tính đơn điệu và cực trị của hàm số",
-        Dang: "Dạng 3: Cho công thức hàm số",
-        ThuTu: 33,
-        Loai: "dung_sai",
-        MucDo: "TH",
-        CauHoi: "Cho $f(x) = \\frac{x^2-3x+3}{x-1}$. Đúng hay sai?",
-        DapAn: "a) $f'(x) = \\frac{x^2-2x}{(x-1)^2}, x \\ne 1$||b) $f'(x)=0$ có tập nghiệm $\\{0;2\\}$||c) Nghịch biến trên $(0;1)$ và $(1;2)$||d) $y_{CT} = -3$",
-        DapAnDung: "D,D,D,S",
-        LoiGiai: "a,b,c) Đúng; d) Sai vì $y_{CT}=f(2)=1$.",
-        HinhAnh: "",
-        HienThi: true
-      }
+    // =========================================================================
+    // 1. OFFICIAL TABLE OF CONTENTS: TOÁN 10, 11, 12 — KẾT NỐI TRI THỨC (KNTT)
+    // =========================================================================
+    const TOC_DATA = [
+      // TOÁN 10 - TẬP 1
+      { id: 'T10-B01', grade: 10, tap: 1, chapter: 'Chương I. Mệnh đề và tập hợp', name: 'Bài 1. Mệnh đề' },
+      { id: 'T10-B02', grade: 10, tap: 1, chapter: 'Chương I. Mệnh đề và tập hợp', name: 'Bài 2. Tập hợp và các phép toán trên tập hợp' },
+      { id: 'T10-B03', grade: 10, tap: 1, chapter: 'Chương II. Bất phương trình và hệ BPT bậc nhất hai ẩn', name: 'Bài 3. Bất phương trình bậc nhất hai ẩn' },
+      { id: 'T10-B04', grade: 10, tap: 1, chapter: 'Chương II. Bất phương trình và hệ BPT bậc nhất hai ẩn', name: 'Bài 4. Hệ bất phương trình bậc nhất hai ẩn' },
+      { id: 'T10-B05', grade: 10, tap: 1, chapter: 'Chương III. Hệ thức lượng trong tam giác', name: 'Bài 5. Giá trị lượng giác của một góc từ 0° đến 180°' },
+      { id: 'T10-B06', grade: 10, tap: 1, chapter: 'Chương III. Hệ thức lượng trong tam giác', name: 'Bài 6. Hệ thức lượng trong tam giác' },
+      { id: 'T10-B07', grade: 10, tap: 1, chapter: 'Chương IV. Vectơ', name: 'Bài 7. Các khái niệm mở đầu' },
+      { id: 'T10-B08', grade: 10, tap: 1, chapter: 'Chương IV. Vectơ', name: 'Bài 8. Tổng và hiệu của hai vectơ' },
+      { id: 'T10-B09', grade: 10, tap: 1, chapter: 'Chương IV. Vectơ', name: 'Bài 9. Tích của một vectơ với một số' },
+      { id: 'T10-B10', grade: 10, tap: 1, chapter: 'Chương IV. Vectơ', name: 'Bài 10. Vectơ trong mặt phẳng toạ độ' },
+      { id: 'T10-B11', grade: 10, tap: 1, chapter: 'Chương IV. Vectơ', name: 'Bài 11. Tích vô hướng của hai vectơ' },
+      { id: 'T10-B12', grade: 10, tap: 1, chapter: 'Chương V. Các số đặc trưng của mẫu số liệu không ghép nhóm', name: 'Bài 12. Số gần đúng và sai số' },
+      { id: 'T10-B13', grade: 10, tap: 1, chapter: 'Chương V. Các số đặc trưng của mẫu số liệu không ghép nhóm', name: 'Bài 13. Các số đặc trưng đo xu thế trung tâm' },
+      { id: 'T10-B14', grade: 10, tap: 1, chapter: 'Chương V. Các số đặc trưng của mẫu số liệu không ghép nhóm', name: 'Bài 14. Các số đặc trưng đo độ phân tán' },
+      // TOÁN 10 - TẬP 2
+      { id: 'T10-B15', grade: 10, tap: 2, chapter: 'Chương VI. Hàm số, đồ thị và ứng dụng', name: 'Bài 15. Hàm số' },
+      { id: 'T10-B16', grade: 10, tap: 2, chapter: 'Chương VI. Hàm số, đồ thị và ứng dụng', name: 'Bài 16. Hàm số bậc hai' },
+      { id: 'T10-B17', grade: 10, tap: 2, chapter: 'Chương VI. Hàm số, đồ thị và ứng dụng', name: 'Bài 17. Dấu của tam thức bậc hai' },
+      { id: 'T10-B18', grade: 10, tap: 2, chapter: 'Chương VI. Hàm số, đồ thị và ứng dụng', name: 'Bài 18. Phương trình quy về phương trình bậc hai' },
+      { id: 'T10-B19', grade: 10, tap: 2, chapter: 'Chương VII. Phương pháp toạ độ trong mặt phẳng', name: 'Bài 19. Phương trình đường thẳng' },
+      { id: 'T10-B20', grade: 10, tap: 2, chapter: 'Chương VII. Phương pháp toạ độ trong mặt phẳng', name: 'Bài 20. Đường thẳng trong mặt phẳng toạ độ' },
+      { id: 'T10-B21', grade: 10, tap: 2, chapter: 'Chương VII. Phương pháp toạ độ trong mặt phẳng', name: 'Bài 21. Đường tròn trong mặt phẳng toạ độ' },
+      { id: 'T10-B22', grade: 10, tap: 2, chapter: 'Chương VII. Phương pháp toạ độ trong mặt phẳng', name: 'Bài 22. Ba đường conic' },
+      { id: 'T10-B23', grade: 10, tap: 2, chapter: 'Chương VIII. Đại số tổ hợp', name: 'Bài 23. Quy tắc đếm' },
+      { id: 'T10-B24', grade: 10, tap: 2, chapter: 'Chương VIII. Đại số tổ hợp', name: 'Bài 24. Hoán vị, chỉnh hợp và tổ hợp' },
+      { id: 'T10-B25', grade: 10, tap: 2, chapter: 'Chương VIII. Đại số tổ hợp', name: 'Bài 25. Nhị thức Newton' },
+      { id: 'T10-B26', grade: 10, tap: 2, chapter: 'Chương IX. Tính xác suất theo định nghĩa cổ điển', name: 'Bài 26. Biến cố và định nghĩa cổ điển của xác suất' },
+      { id: 'T10-B27', grade: 10, tap: 2, chapter: 'Chương IX. Tính xác suất theo định nghĩa cổ điển', name: 'Bài 27. Thực hành tính xác suất theo định nghĩa cổ điển' },
+
+      // TOÁN 11 - TẬP 1
+      { id: 'T11-B01', grade: 11, tap: 1, chapter: 'Chương I. Hàm số lượng giác và phương trình lượng giác', name: 'Bài 1. Giá trị lượng giác của góc lượng giác' },
+      { id: 'T11-B02', grade: 11, tap: 1, chapter: 'Chương I. Hàm số lượng giác và phương trình lượng giác', name: 'Bài 2. Công thức lượng giác' },
+      { id: 'T11-B03', grade: 11, tap: 1, chapter: 'Chương I. Hàm số lượng giác và phương trình lượng giác', name: 'Bài 3. Hàm số lượng giác' },
+      { id: 'T11-B04', grade: 11, tap: 1, chapter: 'Chương I. Hàm số lượng giác và phương trình lượng giác', name: 'Bài 4. Phương trình lượng giác cơ bản' },
+      { id: 'T11-B05', grade: 11, tap: 1, chapter: 'Chương II. Dãy số. Cấp số cộng và cấp số nhân', name: 'Bài 5. Dãy số' },
+      { id: 'T11-B06', grade: 11, tap: 1, chapter: 'Chương II. Dãy số. Cấp số cộng và cấp số nhân', name: 'Bài 6. Cấp số cộng' },
+      { id: 'T11-B07', grade: 11, tap: 1, chapter: 'Chương II. Dãy số. Cấp số cộng và cấp số nhân', name: 'Bài 7. Cấp số nhân' },
+      { id: 'T11-B08', grade: 11, tap: 1, chapter: 'Chương III. Các số đặc trưng đo xu thế trung tâm của MSL ghép nhóm', name: 'Bài 8. Mẫu số liệu ghép nhóm' },
+      { id: 'T11-B09', grade: 11, tap: 1, chapter: 'Chương III. Các số đặc trưng đo xu thế trung tâm của MSL ghép nhóm', name: 'Bài 9. Các số đặc trưng đo xu thế trung tâm' },
+      { id: 'T11-B10', grade: 11, tap: 1, chapter: 'Chương IV. Quan hệ song song trong không gian', name: 'Bài 10. Đường thẳng và mặt phẳng trong không gian' },
+      { id: 'T11-B11', grade: 11, tap: 1, chapter: 'Chương IV. Quan hệ song song trong không gian', name: 'Bài 11. Hai đường thẳng song song' },
+      { id: 'T11-B12', grade: 11, tap: 1, chapter: 'Chương IV. Quan hệ song song trong không gian', name: 'Bài 12. Đường thẳng và mặt phẳng song song' },
+      { id: 'T11-B13', grade: 11, tap: 1, chapter: 'Chương IV. Quan hệ song song trong không gian', name: 'Bài 13. Hai mặt phẳng song song' },
+      { id: 'T11-B14', grade: 11, tap: 1, chapter: 'Chương IV. Quan hệ song song trong không gian', name: 'Bài 14. Phép chiếu song song' },
+      { id: 'T11-B15', grade: 11, tap: 1, chapter: 'Chương V. Giới hạn. Hàm số liên tục', name: 'Bài 15. Giới hạn của dãy số' },
+      { id: 'T11-B16', grade: 11, tap: 1, chapter: 'Chương V. Giới hạn. Hàm số liên tục', name: 'Bài 16. Giới hạn của hàm số' },
+      { id: 'T11-B17', grade: 11, tap: 1, chapter: 'Chương V. Giới hạn. Hàm số liên tục', name: 'Bài 17. Hàm số liên tục' },
+      // TOÁN 11 - TẬP 2
+      { id: 'T11-B18', grade: 11, tap: 2, chapter: 'Chương VI. Hàm số mũ và hàm số lôgarit', name: 'Bài 18. Luỹ thừa với số mũ thực' },
+      { id: 'T11-B19', grade: 11, tap: 2, chapter: 'Chương VI. Hàm số mũ và hàm số lôgarit', name: 'Bài 19. Lôgarit' },
+      { id: 'T11-B20', grade: 11, tap: 2, chapter: 'Chương VI. Hàm số mũ và hàm số lôgarit', name: 'Bài 20. Hàm số mũ và hàm số lôgarit' },
+      { id: 'T11-B21', grade: 11, tap: 2, chapter: 'Chương VI. Hàm số mũ và hàm số lôgarit', name: 'Bài 21. Phương trình, bất phương trình mũ và lôgarit' },
+      { id: 'T11-B22', grade: 11, tap: 2, chapter: 'Chương VII. Quan hệ vuông góc trong không gian', name: 'Bài 22. Hai đường thẳng vuông góc' },
+      { id: 'T11-B23', grade: 11, tap: 2, chapter: 'Chương VII. Quan hệ vuông góc trong không gian', name: 'Bài 23. Đường thẳng vuông góc với mặt phẳng' },
+      { id: 'T11-B24', grade: 11, tap: 2, chapter: 'Chương VII. Quan hệ vuông góc trong không gian', name: 'Bài 24. Phép chiếu vuông góc. Góc giữa đường thẳng và mặt phẳng' },
+      { id: 'T11-B25', grade: 11, tap: 2, chapter: 'Chương VII. Quan hệ vuông góc trong không gian', name: 'Bài 25. Hai mặt phẳng vuông góc' },
+      { id: 'T11-B26', grade: 11, tap: 2, chapter: 'Chương VII. Quan hệ vuông góc trong không gian', name: 'Bài 26. Khoảng cách' },
+      { id: 'T11-B27', grade: 11, tap: 2, chapter: 'Chương VII. Quan hệ vuông góc trong không gian', name: 'Bài 27. Thể tích' },
+      { id: 'T11-B28', grade: 11, tap: 2, chapter: 'Chương VIII. Các quy tắc tính xác suất', name: 'Bài 28. Biến cố hợp, biến cố giao, biến cố độc lập' },
+      { id: 'T11-B29', grade: 11, tap: 2, chapter: 'Chương VIII. Các quy tắc tính xác suất', name: 'Bài 29. Công thức cộng xác suất' },
+      { id: 'T11-B30', grade: 11, tap: 2, chapter: 'Chương VIII. Các quy tắc tính xác suất', name: 'Bài 30. Công thức nhân xác suất cho hai biến cố độc lập' },
+      { id: 'T11-B31', grade: 11, tap: 2, chapter: 'Chương IX. Đạo hàm', name: 'Bài 31. Định nghĩa và ý nghĩa của đạo hàm' },
+      { id: 'T11-B32', grade: 11, tap: 2, chapter: 'Chương IX. Đạo hàm', name: 'Bài 32. Các quy tắc tính đạo hàm' },
+      { id: 'T11-B33', grade: 11, tap: 2, chapter: 'Chương IX. Đạo hàm', name: 'Bài 33. Đạo hàm cấp hai' },
+
+      // TOÁN 12 - TẬP 1
+      { id: 'T12-B01', grade: 12, tap: 1, chapter: 'Chương I. Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số', name: 'Bài 1. Tính đơn điệu và cực trị của hàm số' },
+      { id: 'T12-B02', grade: 12, tap: 1, chapter: 'Chương I. Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số', name: 'Bài 2. Giá trị lớn nhất và giá trị nhỏ nhất của hàm số' },
+      { id: 'T12-B03', grade: 12, tap: 1, chapter: 'Chương I. Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số', name: 'Bài 3. Đường tiệm cận của đồ thị hàm số' },
+      { id: 'T12-B04', grade: 12, tap: 1, chapter: 'Chương I. Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số', name: 'Bài 4. Khảo sát sự biến thiên và vẽ đồ thị của hàm số' },
+      { id: 'T12-B05', grade: 12, tap: 1, chapter: 'Chương I. Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số', name: 'Bài 5. Ứng dụng đạo hàm để giải quyết một số vấn đề liên quan đến thực tiễn' },
+      { id: 'T12-B06', grade: 12, tap: 1, chapter: 'Chương II. Vectơ và hệ trục toạ độ trong không gian', name: 'Bài 6. Vectơ trong không gian' },
+      { id: 'T12-B07', grade: 12, tap: 1, chapter: 'Chương II. Vectơ và hệ trục toạ độ trong không gian', name: 'Bài 7. Hệ trục toạ độ trong không gian' },
+      { id: 'T12-B08', grade: 12, tap: 1, chapter: 'Chương II. Vectơ và hệ trục toạ độ trong không gian', name: 'Bài 8. Biểu thức toạ độ của các phép toán vectơ' },
+      { id: 'T12-B09', grade: 12, tap: 1, chapter: 'Chương III. Các số đặc trưng đo mức độ phân tán của MSL ghép nhóm', name: 'Bài 9. Khoảng biến thiên và khoảng tứ phân vị' },
+      { id: 'T12-B10', grade: 12, tap: 1, chapter: 'Chương III. Các số đặc trưng đo mức độ phân tán của MSL ghép nhóm', name: 'Bài 10. Phương sai và độ lệch chuẩn' },
+      // TOÁN 12 - TẬP 2
+      { id: 'T12-B11', grade: 12, tap: 2, chapter: 'Chương IV. Nguyên hàm và tích phân', name: 'Bài 11. Nguyên hàm' },
+      { id: 'T12-B12', grade: 12, tap: 2, chapter: 'Chương IV. Nguyên hàm và tích phân', name: 'Bài 12. Tích phân' },
+      { id: 'T12-B13', grade: 12, tap: 2, chapter: 'Chương IV. Nguyên hàm và tích phân', name: 'Bài 13. Ứng dụng hình học của tích phân' },
+      { id: 'T12-B14', grade: 12, tap: 2, chapter: 'Chương V. Phương pháp toạ độ trong không gian', name: 'Bài 14. Phương trình mặt phẳng' },
+      { id: 'T12-B15', grade: 12, tap: 2, chapter: 'Chương V. Phương pháp toạ độ trong không gian', name: 'Bài 15. Phương trình đường thẳng trong không gian' },
+      { id: 'T12-B16', grade: 12, tap: 2, chapter: 'Chương V. Phương pháp toạ độ trong không gian', name: 'Bài 16. Công thức tính góc trong không gian' },
+      { id: 'T12-B17', grade: 12, tap: 2, chapter: 'Chương V. Phương pháp toạ độ trong không gian', name: 'Bài 17. Phương trình mặt cầu' },
+      { id: 'T12-B18', grade: 12, tap: 2, chapter: 'Chương VI. Xác suất có điều kiện', name: 'Bài 18. Xác suất có điều kiện' },
+      { id: 'T12-B19', grade: 12, tap: 2, chapter: 'Chương VI. Xác suất có điều kiện', name: 'Bài 19. Công thức xác suất toàn phần và công thức Bayes' }
     ];
 
-    const DEFAULT_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbyyehSlnWNLTueNEXLB8XMPZPuildY-h_XiYP9DWZKvNVNAaxHlWvrB6-8vysfsoF-3/exec";
-
-    const state = {
-      data: EMBEDDED_DATA,
-      sourceLabel: "Dữ liệu xem trước từ tab Khoi12",
-      mode: "student", // "student" | "teacher"
-      filters: {
-        khoi: "",
-        chuong: "",
-        bai: "",
-        dang: "",
-        loai: "",
-        mucDo: "",
-        keyword: ""
-      }
-    };
-
-    const LOAI_LABELS = {
-      kien_thuc: "Kiến thức trọng tâm",
-      vi_du: "Ví dụ minh họa",
-      trac_nghiem: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn.",
-      dung_sai: "PHẦN II. Câu trắc nghiệm đúng sai.",
-      tra_loi_ngan: "PHẦN III. Câu trắc nghiệm trả lời ngắn.",
-      tu_luan: "PHẦN IV. Tự luận."
-    };
-
-    const MUCDO_STYLE = {
-      NB: "bg-emerald-50 text-emerald-700 border-emerald-200",
-      TH: "bg-sky-50 text-sky-700 border-sky-200",
-      VD: "bg-amber-50 text-amber-700 border-amber-200",
-      VDC: "bg-rose-50 text-rose-700 border-rose-200"
-    };
-
-    let toastTimer = null;
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.remove("hidden");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add("hidden"), 3000);
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function normalizeImageUrl(raw) {
-      const u = String(raw || "").trim();
-      if (!u) return "";
-      const match = u.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
-      if (match) return `https://lh3.googleusercontent.com/d/${match[1]}`;
-      return u;
-    }
-
-    function splitImages(raw) {
-      return String(raw || "")
-        .split("||")
-        .map(s => s.trim())
-        .filter(Boolean);
-    }
-
-    function renderImagesHtml(rawImages, isSolutionOnlyFilter) {
-      const urls = splitImages(rawImages).filter(u => {
-        const isSol = /_lg\.(png|jpe?g|webp)/i.test(u);
-        return isSolutionOnlyFilter ? isSol : !isSol;
-      });
-      if (!urls.length) return "";
-      return `
-        <div class="mt-3 flex flex-wrap justify-center gap-3">
-          ${urls.map(raw => {
-            const src = normalizeImageUrl(raw);
-            return `
-              <figure class="max-w-full rounded-xl border border-slate-200 bg-white p-1.5">
-                <img
-                  src="${escapeHtml(src)}"
-                  alt="Hình minh họa"
-                  loading="lazy"
-                  class="max-w-full h-auto max-h-96 rounded-lg object-contain mx-auto"
-                  onerror="this.parentElement.innerHTML='<div class=&quot;px-3 py-2 text-xs text-amber-700 bg-amber-50 rounded-lg&quot;>Chưa tải được ảnh. Hãy kiểm tra quyền chia sẻ thư mục <strong>images</strong> trên Drive (Bất kỳ ai có đường liên kết → Người xem).</div>'"
-                />
-              </figure>
-            `;
-          }).join("")}
-        </div>
-      `;
-    }
-
-    function renderMathInContainer(el) {
-      if (typeof renderMathInElement === "function") {
-        renderMathInElement(el, {
-          delimiters: [
-            { left: "$$", right: "$$", display: true },
-            { left: "$", right: "$", display: false }
+    // =========================================================================
+    // 2. RICH PRE-LOADED SAMPLE CONTENT (TOÁN 10, 11, 12)
+    // =========================================================================
+    const DEFAULT_LESSONS = {
+      'T10-B01': {
+        theory: [
+          {
+            title: '1. Mệnh đề và mệnh đề chứa biến',
+            body: '• <strong>Mệnh đề</strong> là một khẳng định có tính <em>đúng</em> hoặc <em>sai</em>, không thể vừa đúng vừa sai.<br/>• Câu hỏi, câu cảm thán, câu cầu khiến <strong>không</strong> phải là mệnh đề.<br/>• <strong>Mệnh đề chứa biến</strong> $P(x)$ chưa xác định được tính đúng sai cho đến khi thay giá trị cụ thể của biến $x$.',
+            note: 'Mệnh đề phủ định của $P$ kí hiệu là $\\overline{P}$ (đúng khi $P$ sai và ngược lại).'
+          },
+          {
+            title: '2. Mệnh đề kéo theo, mệnh đề đảo và tương đương',
+            body: '• <strong>Mệnh đề kéo theo</strong> $P \\Rightarrow Q$: chỉ <em>sai</em> khi $P$ đúng và $Q$ sai. Ta nói $P$ là <em>điều kiện đủ</em> để có $Q$, $Q$ là <em>điều kiện cần</em> để có $P$.<br/>• <strong>Mệnh đề đảo</strong> của $P \\Rightarrow Q$ là $Q \\Rightarrow P$.<br/>• <strong>Mệnh đề tương đương</strong> $P \\Leftrightarrow Q$: đúng khi cả $P \\Rightarrow Q$ và $Q \\Rightarrow P$ đều đúng ($P$ là điều kiện cần và đủ để có $Q$).',
+            note: 'Phủ định của "$\\forall x \\in X, P(x)$" là "$\\exists x \\in X, \\overline{P(x)}$" và ngược lại.'
+          }
+        ],
+        types: [
+          {
+            code: 'Dạng 1',
+            name: 'Nhận diện mệnh đề và xét tính đúng/sai',
+            method: 'Kiểm tra xem câu có phải là câu khẳng định xác định được tính đúng/sai hay không; loại các câu hỏi, cảm thán, mệnh lệnh và câu chứa biến tự do.',
+            examples: [
+              {
+                title: 'Ví dụ 1 (Nhận biết)',
+                q: 'Trong các câu sau, câu nào là mệnh đề? Xét tính đúng sai của mệnh đề đó:<br/>a) "Số $17$ là số nguyên tố."<br/>b) "Hôm nay trời đẹp quá!"<br/>c) "$2x + 1 = 5$."',
+                sol: 'a) Là <strong>mệnh đề đúng</strong> vì $17$ chỉ có hai ước dương là $1$ và $17$.<br/>b) Là câu cảm thán nên <strong>không phải</strong> mệnh đề.<br/>c) Là <strong>mệnh đề chứa biến</strong> (không xác định được đúng/sai khi chưa biết $x$).'
+              },
+              {
+                title: 'Ví dụ 2 (Thông hiểu)',
+                q: 'Xét tính đúng sai của mệnh đề $P$: "Nếu $a$ chia hết cho $6$ thì $a$ chia hết cho $3$."',
+                sol: 'Với mọi số nguyên $a$ chia hết cho $6$, ta viết $a = 6k = 3(2k)$ ($k \\in \\mathbb{Z}$) nên $a$ luôn chia hết cho $3$. Vậy $P$ là <strong>mệnh đề đúng</strong>.'
+              }
+            ]
+          },
+          {
+            code: 'Dạng 2',
+            name: 'Lập mệnh đề phủ định với kí hiệu $\\forall, \\exists$',
+            method: 'Đổi $\\forall \\leftrightarrow \\exists$, giữ nguyên miền $x \\in X$, và phủ định tính chất $P(x)$ (lưu ý: $= \\leftrightarrow \\ne$, $> \\leftrightarrow \\le$, $< \\leftrightarrow \\ge$).',
+            examples: [
+              {
+                title: 'Ví dụ 3 (Thông hiểu)',
+                q: 'Lập mệnh đề phủ định của $A$: "$\\forall x \\in \\mathbb{R},\\; x^2 + 1 > 0$" và xét tính đúng sai của $\\overline{A}$.',
+                sol: 'Phủ định: $\\overline{A}:\\; "\\exists x \\in \\mathbb{R},\\; x^2 + 1 \\le 0"$.<br/>Vì $x^2 \\ge 0 \\Rightarrow x^2 + 1 \\ge 1 > 0$ với mọi $x \\in \\mathbb{R}$ nên $A$ đúng, do đó $\\overline{A}$ là <strong>mệnh đề sai</strong>.'
+              }
+            ]
+          }
+        ],
+        exercises: {
+          mcq: [
+            { level: 'Nhận biết', stem: 'Câu nào sau đây là một mệnh đề?', options: ['A. Bạn học lớp nào?', 'B. Đề thi này dễ quá!', 'C. $3 + 5 = 9$.', 'D. Hãy đóng cửa lại!'], ans: 'C', sol: 'Câu C là một khẳng định (sai), nên là một mệnh đề.' },
+            { level: 'Nhận biết', stem: 'Phủ định của mệnh đề "$\\exists x \\in \\mathbb{R},\\; x^2 = 5$" là:', options: ['A. $\\forall x \\in \\mathbb{R},\\; x^2 \\ne 5$.', 'B. $\\forall x \\in \\mathbb{R},\\; x^2 = 5$.', 'C. $\\exists x \\in \\mathbb{R},\\; x^2 \\ne 5$.', 'D. $\\forall x \\in \\mathbb{R},\\; x^2 < 5$.'], ans: 'A', sol: 'Đổi $\\exists$ thành $\\forall$ và phủ định $=$ thành $\\ne$.' },
+            { level: 'Thông hiểu', stem: 'Trong các mệnh đề sau, mệnh đề nào <strong>sai</strong>?', options: ['A. $\\pi < 4$.', 'B. $-\\pi > -4$.', 'C. $\\forall x \\in \\mathbb{R},\\; x^2 \\ge 0$.', 'D. $\\exists n \\in \\mathbb{N},\\; n^2 = 2$.'], ans: 'D', sol: 'Không có số tự nhiên $n$ nào có bình phương bằng $2$.' },
+            { level: 'Thông hiểu', stem: 'Cho mệnh đề $P$: "Nếu tam giác $ABC$ đều thì tam giác $ABC$ cân". Phát biểu nào đúng?', options: ['A. $ABC$ cân là điều kiện đủ để $ABC$ đều.', 'B. $ABC$ đều là điều kiện cần để $ABC$ cân.', 'C. $ABC$ đều là điều kiện đủ để $ABC$ cân.', 'D. Mệnh đề đảo của $P$ là mệnh đề đúng.'], ans: 'C', sol: 'Trong $P \\Rightarrow Q$, giả thiết $P$ là điều kiện đủ để có $Q$.' },
+            { level: 'Vận dụng', stem: 'Mệnh đề "$\\forall x \\in \\mathbb{R},\\; x^2 - 2x + m > 0$" đúng khi và chỉ khi:', options: ['A. $m > 1$.', 'B. $m \\ge 1$.', 'C. $m < 1$.', 'D. $m > 0$.'], ans: 'A', sol: 'Ta có $x^2 - 2x + m = (x-1)^2 + (m-1) > 0\\; \\forall x \\in \\mathbb{R} \\Leftrightarrow m - 1 > 0 \\Leftrightarrow m > 1$.' }
           ],
-          throwOnError: false
-        });
-      }
-    }
-
-    function populateFilterOptions() {
-      const rows = state.data.filter(r => r.HienThi !== false && String(r.HienThi).toUpperCase() !== "FALSE");
-      const unique = key => [...new Set(rows.map(r => String(r[key] ?? "").trim()).filter(Boolean))];
-
-      const fill = (id, label, items, current) => {
-        const sel = document.getElementById(id);
-        sel.innerHTML = `<option value="">${label}</option>` +
-          items.map(v => `<option value="${escapeHtml(v)}"${v === current ? " selected" : ""}>${escapeHtml(id === "filterKhoi" ? "Khối " + v : v)}</option>`).join("");
-        if (current && !items.includes(current)) {
-          sel.value = "";
-          return "";
-        }
-        return current;
-      };
-
-      state.filters.khoi = fill("filterKhoi", "Tất cả khối", unique("Khoi"), state.filters.khoi);
-      const afterKhoi = rows.filter(r => !state.filters.khoi || String(r.Khoi) === state.filters.khoi);
-      state.filters.chuong = fill("filterChuong", "Tất cả chương", [...new Set(afterKhoi.map(r => r.Chuong).filter(Boolean))], state.filters.chuong);
-      const afterChuong = afterKhoi.filter(r => !state.filters.chuong || r.Chuong === state.filters.chuong);
-      state.filters.bai = fill("filterBai", "Tất cả bài", [...new Set(afterChuong.map(r => r.Bai).filter(Boolean))], state.filters.bai);
-      const afterBai = afterChuong.filter(r => !state.filters.bai || r.Bai === state.filters.bai);
-      state.filters.dang = fill("filterDang", "Tất cả dạng", [...new Set(afterBai.map(r => r.Dang).filter(Boolean))], state.filters.dang);
-    }
-
-    function getFilteredRows() {
-      const f = state.filters;
-      const kw = f.keyword.trim().toLowerCase();
-      return state.data.filter(r => {
-        if (r.HienThi === false || String(r.HienThi).toUpperCase() === "FALSE") return false;
-        if (f.khoi && String(r.Khoi) !== f.khoi) return false;
-        if (f.chuong && r.Chuong !== f.chuong) return false;
-        if (f.bai && r.Bai !== f.bai) return false;
-        if (f.dang && r.Dang !== f.dang) return false;
-        if (f.loai && r.Loai !== f.loai) return false;
-        if (f.mucDo && r.MucDo !== f.mucDo) return false;
-        if (kw) {
-          const hay = `${r.ID} ${r.Chuong} ${r.Bai} ${r.Dang} ${r.CauHoi} ${r.DapAn} ${r.LoiGiai}`.toLowerCase();
-          if (!hay.includes(kw)) return false;
-        }
-        return true;
-      });
-    }
-
-    function updateModeButtons() {
-      const isTeacher = state.mode === "teacher";
-      const sBtn = document.getElementById("btnModeStudent");
-      const tBtn = document.getElementById("btnModeTeacher");
-      sBtn.className = `px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border transition ${
-        !isTeacher
-          ? "bg-slate-900 text-white border-slate-900"
-          : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
-      }`;
-      tBtn.className = `px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border transition ${
-        isTeacher
-          ? "bg-emerald-600 text-white border-emerald-600"
-          : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
-      }`;
-      document.getElementById("printHeaderMode").textContent = isTeacher ? "BẢN GIÁO VIÊN" : "BẢN HỌC SINH";
-    }
-
-    function renderItem(item, indexLabel) {
-      const isTeacher = state.mode === "teacher";
-      const mucDoBadge = item.MucDo
-        ? `<span class="px-2 py-0.5 text-[11px] font-bold rounded border ${MUCDO_STYLE[item.MucDo] || "bg-slate-100 text-slate-700 border-slate-200"}">${escapeHtml(item.MucDo)}</span>`
-        : "";
-      const idTag = `<span class="print-hidden text-[11px] font-mono text-slate-400">${escapeHtml(item.ID)}</span>`;
-
-      if (item.Loai === "kien_thuc") {
-        return `
-          <div class="kt-card avoid-break rounded-xl border border-blue-200 bg-blue-50/60 p-4">
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide text-blue-700">
-                Kiến thức cần nhớ ${indexLabel}
-              </span>
-              ${idTag}
-            </div>
-            <div class="text-sm sm:text-[15px] leading-relaxed text-slate-800">${escapeHtml(item.CauHoi)}</div>
-            ${renderImagesHtml(item.HinhAnh, false)}
-            ${item.LoiGiai ? `
-              <div class="mt-3 pt-2.5 border-t border-blue-200/80 text-xs sm:text-sm text-blue-900">
-                <span class="font-bold">Ghi chú / Phương pháp:</span> ${escapeHtml(item.LoiGiai)}
-              </div>
-            ` : ""}
-          </div>
-        `;
-      }
-
-      if (item.Loai === "vi_du") {
-        return `
-          <div class="vd-card avoid-break rounded-xl border border-amber-200 bg-amber-50/50 p-4">
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-extrabold uppercase tracking-wide text-amber-800">Ví dụ ${indexLabel}</span>
-                ${mucDoBadge}
-              </div>
-              ${idTag}
-            </div>
-            <div class="text-sm sm:text-[15px] leading-relaxed text-slate-900">${escapeHtml(item.CauHoi)}</div>
-            ${renderImagesHtml(item.HinhAnh, false)}
-            ${isTeacher && item.LoiGiai ? `
-              <div class="mt-3 p-3 rounded-lg bg-white border border-amber-200 text-sm text-slate-800 leading-relaxed">
-                <span class="font-bold text-amber-800">Lời giải mẫu:</span> ${escapeHtml(item.LoiGiai)}
-                ${renderImagesHtml(item.HinhAnh, true)}
-              </div>
-            ` : (!isTeacher ? `
-              <div class="mt-3 pt-2 border-t border-amber-200/70">
-                <p class="text-xs font-semibold text-amber-800/80 mb-1">Bài làm:</p>
-                <div class="space-y-1">
-                  ${Array.from({ length: 5 }, () => `<div class="h-6 border-b border-dotted border-slate-400"></div>`).join("")}
-                </div>
-              </div>
-            ` : "")}
-          </div>
-        `;
-      }
-
-      // Tính số cột in chuẩn đề thi cho trắc nghiệm (4 / 2 / 1 cột theo độ dài đáp án)
-      const visualLen = s => String(s || "")
-        .replace(/\\(mathbb|left|right|infty|setminus|frac|sqrt|cdot|times|le|ge|ne|cup|cap|in|forall)/g, "X")
-        .replace(/[{}$\\]/g, "")
-        .trim().length;
-
-      // Bài tập: trac_nghiem, dung_sai, tra_loi_ngan, tu_luan
-      let optionsHtml = "";
-      if (item.Loai === "trac_nghiem" && item.DapAn) {
-        const opts = item.DapAn.split("||").map(s => s.trim()).filter(Boolean);
-        const correct = String(item.DapAnDung || "").trim().toUpperCase();
-        const maxLen = Math.max(0, ...opts.map(visualLen));
-        const printGridClass = maxLen <= 18 ? "exam-grid-4" : maxLen <= 44 ? "exam-grid-2" : "exam-grid-1";
-        optionsHtml = `
-          <div class="exam-options-grid ${printGridClass} mt-2.5 grid grid-cols-1 ${maxLen <= 18 ? "sm:grid-cols-4" : maxLen <= 44 ? "sm:grid-cols-2" : "sm:grid-cols-1"} gap-2">
-            ${opts.map(opt => {
-              const m = opt.match(/^([A-Da-d][\.\)])\s*([\s\S]*)$/);
-              const label = m ? m[1] : "";
-              const body = m ? m[2] : opt;
-              const letter = opt.trim().charAt(0).toUpperCase();
-              const isCorrect = isTeacher && letter === correct;
-              return `
-                <div class="exam-option-cell ${isCorrect ? "is-correct-teacher border-emerald-400 bg-emerald-50 text-emerald-950 font-semibold" : "border-slate-200 bg-white text-slate-800"} px-3 py-1.5 rounded-lg border text-sm leading-snug">
-                  ${label ? `<strong class="font-bold mr-1">${escapeHtml(label)}</strong>` : ""}${escapeHtml(body)}${isCorrect ? `<span class="print-hidden ml-1.5 text-emerald-700 font-bold">✓</span>` : ""}
-                </div>
-              `;
-            }).join("")}
-          </div>
-        `;
-      } else if (item.Loai === "dung_sai" && item.DapAn) {
-        const opts = item.DapAn.split("||").map(s => s.trim()).filter(Boolean);
-        const ansList = String(item.DapAnDung || "").split(",").map(s => s.trim().toUpperCase());
-        optionsHtml = `
-          <div class="exam-ds-table mt-2.5 overflow-hidden rounded-lg border border-slate-200">
-            <table class="w-full text-sm">
-              <tbody>
-                ${opts.map((opt, idx) => {
-                  const ans = ansList[idx] || "";
-                  const labelAns = ans === "D" || ans === "Đ" ? "Đúng" : ans === "S" ? "Sai" : ans;
-                  const m = opt.match(/^([a-d][\)\.])\s*([\s\S]*)$/);
-                  const label = m ? m[1] : "";
-                  const body = m ? m[2] : opt;
-                  return `
-                    <tr class="border-b last:border-b-0 border-slate-200 bg-white">
-                      <td class="px-3 py-1.5 text-slate-800">
-                        ${label ? `<strong class="font-bold mr-1">${escapeHtml(label)}</strong>` : ""}${escapeHtml(body)}
-                      </td>
-                      <td class="px-3 py-1.5 w-20 text-right whitespace-nowrap font-bold ${
-                        isTeacher
-                          ? (labelAns === "Đúng" ? "text-emerald-700 bg-emerald-50" : "text-rose-700 bg-rose-50")
-                          : "text-slate-400 print-hidden"
-                      }">
-                        ${isTeacher ? labelAns : "Đ / S"}
-                      </td>
-                    </tr>
-                  `;
-                }).join("")}
-              </tbody>
-            </table>
-          </div>
-        `;
-      } else if (item.Loai === "tra_loi_ngan") {
-        optionsHtml = `
-          <div class="mt-2.5 flex items-center gap-2 text-sm">
-            <span class="font-semibold text-slate-700">Đáp số:</span>
-            ${isTeacher
-              ? `<span class="px-3 py-0.5 rounded bg-emerald-50 border border-emerald-300 text-emerald-900 font-bold">${escapeHtml(item.DapAnDung || "")}</span>`
-              : `<span class="inline-block w-36 h-6 border-b border-dotted border-slate-500"></span>`
+          tf: [
+            {
+              level: 'Thông hiểu',
+              stem: 'Cho hai mệnh đề $P$: "$\\forall x \\in \\mathbb{R},\\; x^2 - 4x + 5 > 0$" và $Q$: "$\\exists n \\in \\mathbb{N},\\; n^2 - 1$ chia hết cho $3$".',
+              items: [
+                'a) $P$ là một mệnh đề đúng.',
+                'b) Phủ định của $P$ là "$\\exists x \\in \\mathbb{R},\\; x^2 - 4x + 5 < 0$".',
+                'c) Khi $n = 2$, biểu thức $n^2 - 1$ chia hết cho $3$.',
+                'd) Phủ định của $Q$ là "$\\forall n \\in \\mathbb{N},\\; n^2 - 1$ không chia hết cho $3$".'
+              ],
+              ans: 'Đ, S, Đ, Đ',
+              sol: 'a) Đúng vì $(x-2)^2 + 1 \\ge 1 > 0$. b) Sai vì phủ định của $>$ phải là $\\le$. c) Đúng vì $2^2 - 1 = 3 \\vdots 3$. d) Đúng.'
             }
-          </div>
-        `;
-      }
+          ],
+          sa: [
+            { level: 'Thông hiểu', stem: 'Có bao nhiêu giá trị nguyên của $x \\in [-3; 3]$ để mệnh đề chứa biến $P(x)$: "$x^2 - 2x - 3 < 0$" là mệnh đề đúng?', ans: '3', sol: '$x^2 - 2x - 3 < 0 \\Leftrightarrow -1 < x < 3 \\Rightarrow x \\in \\{0; 1; 2\\}$ (có $3$ giá trị).' },
+            { level: 'Vận dụng', stem: 'Trong các câu sau, có bao nhiêu câu là mệnh đề toán học?<br/>(1) "$\\sqrt{2}$ là số hữu tỉ." (2) "$x + 2 > 0$." (3) "$2026$ chia hết cho $4$." (4) "Làm ơn trật tự!" (5) "Số $0$ là số chẵn."', ans: '3', sol: 'Các câu là mệnh đề là (1), (3), (5) — tổng cộng $3$ câu.' }
+          ]
+        }
+      },
 
-      const solutionHtml = isTeacher && (item.LoiGiai || splitImages(item.HinhAnh).some(u => /_lg\./i.test(u)))
-        ? `
-          <div class="mt-2 p-2.5 rounded-lg bg-emerald-50/70 border border-emerald-200 text-sm text-slate-800 leading-relaxed">
-            <span class="font-bold text-emerald-800">Lời giải${item.DapAnDung ? ` (Đáp án: ${escapeHtml(item.DapAnDung)})` : ""}:</span>
-            ${escapeHtml(item.LoiGiai || "")}
-            ${renderImagesHtml(item.HinhAnh, true)}
-          </div>
-        `
-        : "";
-
-      return `
-        <div class="question-card avoid-break rounded-xl border border-slate-200 bg-white p-4">
-          <div class="flex items-start justify-between gap-2">
-            <div class="exam-stem text-sm sm:text-[15px] leading-relaxed text-slate-900 flex-1">
-              <strong class="font-extrabold text-blue-700 print:text-black mr-1">Câu ${indexLabel}.</strong>${escapeHtml(item.CauHoi)}
-              ${item.MucDo ? `<span class="exam-inline-badge ml-1.5 inline-block px-1.5 py-0.5 text-[10px] font-bold rounded border align-middle ${MUCDO_STYLE[item.MucDo] || "bg-slate-100 text-slate-700 border-slate-200"}">${escapeHtml(item.MucDo)}</span>` : ""}
-            </div>
-            ${idTag}
-          </div>
-          ${renderImagesHtml(item.HinhAnh, false)}
-          ${optionsHtml}
-          ${solutionHtml}
-        </div>
-      `;
-    }
-
-    function render() {
-      updateModeButtons();
-      const rows = getFilteredRows();
-
-      document.getElementById("statusText").textContent = `${state.sourceLabel} (${state.data.length} mục • đang hiển thị ${rows.length})`;
-
-      // Cập nhật tiêu đề khi in
-      document.getElementById("printHeaderKhoi").textContent = state.filters.khoi
-        ? `TOÁN ${state.filters.khoi} • TÀI LIỆU ÔN TẬP`
-        : "TOÁN THPT • TÀI LIỆU ÔN TẬP";
-      document.getElementById("printHeaderBai").textContent = state.filters.bai || (rows[0]?.Bai || "Tài liệu ôn tập tổng hợp");
-
-      // Badges thống kê
-      const countBy = type => rows.filter(r => r.Loai === type).length;
-      const stats = [
-        { label: "Kiến thức", n: countBy("kien_thuc"), cls: "bg-blue-50 text-blue-700 border-blue-200" },
-        { label: "Ví dụ", n: countBy("vi_du"), cls: "bg-amber-50 text-amber-800 border-amber-200" },
-        { label: "Trắc nghiệm", n: countBy("trac_nghiem"), cls: "bg-slate-100 text-slate-700 border-slate-200" },
-        { label: "Đúng/Sai", n: countBy("dung_sai"), cls: "bg-purple-50 text-purple-700 border-purple-200" },
-        { label: "Trả lời ngắn", n: countBy("tra_loi_ngan"), cls: "bg-teal-50 text-teal-700 border-teal-200" }
-      ].filter(s => s.n > 0);
-
-      document.getElementById("statBadges").innerHTML = stats.map(s =>
-        `<span class="px-2.5 py-1 rounded-full border font-semibold ${s.cls}">${s.label}: ${s.n}</span>`
-      ).join("") || `<span class="text-slate-500">Không có mục nào khớp bộ lọc</span>`;
-
-      const root = document.getElementById("contentRoot");
-      if (!rows.length) {
-        root.innerHTML = `
-          <div class="py-12 text-center text-slate-500">
-            <p class="font-semibold text-base text-slate-700">Không tìm thấy câu hỏi phù hợp</p>
-            <p class="text-sm mt-1">Hãy bấm nút đặt lại bộ lọc (↺) hoặc đồng bộ dữ liệu từ Google Sheet.</p>
-          </div>
-        `;
-        return;
-      }
-
-      // Gom nhóm theo Chương → Bài → Dạng
-      const groups = new Map();
-      rows.forEach(item => {
-        const key = `${item.Chuong}|||${item.Bai}`;
-        if (!groups.has(key)) groups.set(key, { chuong: item.Chuong, bai: item.Bai, dangs: new Map() });
-        const g = groups.get(key);
-        const dangName = item.Dang || "Chung";
-        if (!g.dangs.has(dangName)) g.dangs.set(dangName, []);
-        g.dangs.get(dangName).push(item);
-      });
-
-      let html = "";
-      groups.forEach(g => {
-        html += `
-          <section class="space-y-5">
-            <div class="border-l-4 border-blue-600 pl-3.5">
-              <p class="text-xs font-bold uppercase tracking-wider text-blue-600">${escapeHtml(g.chuong)}</p>
-              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">${escapeHtml(g.bai)}</h2>
-            </div>
-        `;
-
-        g.dangs.forEach((items, dangName) => {
-          items.sort((a, b) => (Number(a.ThuTu) || 999) - (Number(b.ThuTu) || 999));
-
-          const sectionOrder = ["kien_thuc", "vi_du", "trac_nghiem", "dung_sai", "tra_loi_ngan", "tu_luan"];
-          html += `
-            <div class="space-y-3">
-              <h3 class="dang-heading text-sm sm:text-base font-extrabold uppercase tracking-wide text-slate-800 bg-slate-100 border border-slate-200 px-3.5 py-2 rounded-lg">
-                ${escapeHtml(dangName)}
-              </h3>
-          `;
-
-          sectionOrder.forEach(loai => {
-            const sub = items.filter(x => x.Loai === loai);
-            if (!sub.length) return;
-            if (loai !== "kien_thuc" && loai !== "vi_du") {
-              html += `<h4 class="dang-heading exam-section-title text-xs sm:text-sm font-extrabold text-slate-700 pt-2">${escapeHtml(LOAI_LABELS[loai] || loai)} <span class="print-hidden font-semibold text-slate-400">(${sub.length})</span></h4>`;
+      'T10-B16': {
+        theory: [
+          {
+            title: '1. Hàm số bậc hai và đỉnh Parabol',
+            body: 'Hàm số bậc hai có dạng $y = ax^2 + bx + c$ ($a \\ne 0$). Đồ thị là một <strong>parabol</strong> $(P)$ có:<br/>• Đỉnh $I\\left(-\\dfrac{b}{2a};\\; -\\dfrac{\\Delta}{4a}\\right)$ với $\\Delta = b^2 - 4ac$.<br/>• Trục đối xứng là đường thẳng $x = -\\dfrac{b}{2a}$.<br/>• Bề lõm quay lên trên khi $a > 0$ (đạt GTNN tại đỉnh); quay xuống dưới khi $a < 0$ (đạt GTLN tại đỉnh).',
+            note: 'Khoảng đồng biến / nghịch biến luôn đổi chiều tại hoành độ đỉnh $x_I = -\\frac{b}{2a}$.'
+          }
+        ],
+        types: [
+          {
+            code: 'Dạng 1',
+            name: 'Xác định đỉnh, trục đối xứng và sự biến thiên',
+            method: 'Xác định hệ số $a, b, c$; tính $x_I = -\\dfrac{b}{2a}$ và $y_I = f(x_I)$, sau đó kết luận dựa vào dấu của $a$.',
+            examples: [
+              {
+                title: 'Ví dụ 1 (Nhận biết)',
+                q: 'Tìm tọa độ đỉnh, trục đối xứng và khoảng đồng biến của hàm số $y = x^2 - 4x + 3$.',
+                sol: 'Ta có $a = 1 > 0, b = -4, c = 3$.<br/>Hoành độ đỉnh: $x_I = -\\dfrac{-4}{2\\cdot 1} = 2$; tung độ đỉnh: $y_I = 2^2 - 4(2) + 3 = -1$.<br/>Vậy đỉnh $I(2; -1)$, trục đối xứng $x = 2$. Vì $a = 1 > 0$ nên hàm số đồng biến trên $(2; +\\infty)$.'
+              }
+            ]
+          },
+          {
+            code: 'Dạng 2',
+            name: 'Tìm parabol $(P): y = ax^2 + bx + c$ đi qua các điểm cho trước',
+            method: 'Thay tọa độ điểm thuộc đồ thị, công thức hoành độ đỉnh $x_I = -\\dfrac{b}{2a}$ và tung độ đỉnh $y_I$ để lập hệ phương trình tìm $a, b, c$.',
+            examples: [
+              {
+                title: 'Ví dụ 2 (Thông hiểu)',
+                q: 'Xác định parabol $(P): y = ax^2 + bx + c$ biết $(P)$ đi qua $A(0; 3)$ và có đỉnh $I(1; 1)$.',
+                sol: '• $(P)$ qua $A(0; 3) \\Rightarrow c = 3$.<br/>• Trục đối xứng $x = 1 \\Rightarrow -\\dfrac{b}{2a} = 1 \\Rightarrow b = -2a$.<br/>• $(P)$ qua $I(1; 1) \\Rightarrow a + b + c = 1 \\Rightarrow a - 2a + 3 = 1 \\Rightarrow a = 2 \\Rightarrow b = -4$.<br/>Vậy $(P): y = 2x^2 - 4x + 3$.'
+              }
+            ]
+          }
+        ],
+        exercises: {
+          mcq: [
+            { level: 'Nhận biết', stem: 'Đỉnh của parabol $y = -x^2 + 6x - 5$ có tọa độ là:', options: ['A. $(3; 4)$.', 'B. $(-3; 4)$.', 'C. $(3; -4)$.', 'D. $(6; -5)$.'], ans: 'A', sol: '$x_I = -\\frac{6}{2(-1)} = 3$, $y_I = -9 + 18 - 5 = 4$.' },
+            { level: 'Thông hiểu', stem: 'Hàm số $y = 2x^2 - 8x + 1$ nghịch biến trên khoảng nào?', options: ['A. $(2; +\\infty)$.', 'B. $(-\\infty; 2)$.', 'C. $(-\\infty; 4)$.', 'D. $(4; +\\infty)$.'], ans: 'B', sol: '$a = 2 > 0$, $x_I = 2$ nên hàm nghịch biến trên $(-\\infty; 2)$.' },
+            { level: 'Vận dụng', stem: 'Giá trị nhỏ nhất của hàm số $y = x^2 - 2x + 5$ trên đoạn $[0; 3]$ là:', options: ['A. $5$.', 'B. $8$.', 'C. $4$.', 'D. $2$.'], ans: 'C', sol: 'Đỉnh $x_I = 1 \\in [0; 3]$ và $a = 1 > 0$ nên GTNN là $y(1) = 4$.' }
+          ],
+          tf: [
+            {
+              level: 'Thông hiểu',
+              stem: 'Cho hàm số bậc hai $y = -x^2 + 4x - 3$.',
+              items: [
+                'a) Đồ thị hàm số cắt trục tung tại điểm $(0; -3)$.',
+                'b) Trục đối xứng của đồ thị là đường thẳng $x = -2$.',
+                'c) Giá trị lớn nhất của hàm số trên $\\mathbb{R}$ bằng $1$.',
+                'd) Đồ thị hàm số cắt trục hoành tại hai điểm có hoành độ là $1$ và $3$.'
+              ],
+              ans: 'Đ, S, Đ, Đ',
+              sol: 'a) Đúng ($x=0 \\Rightarrow y=-3$). b) Sai ($x_I = 2$). c) Đúng ($y(2) = 1$). d) Đúng ($-x^2+4x-3=0 \\Leftrightarrow x=1; x=3$).'
             }
-            html += `<div class="question-list space-y-3">${sub.map((it, idx) => renderItem(it, idx + 1)).join("")}</div>`;
-          });
-
-          html += `</div>`;
-        });
-
-        html += `</section>`;
-      });
-
-      root.innerHTML = html;
-      renderMathInContainer(root);
-    }
-
-    async function syncFromGoogleSheet(silent = false) {
-      const url = document.getElementById("sheetUrlInput").value.trim();
-      const msg = document.getElementById("syncMessage");
-      if (!url || !url.startsWith("https://")) {
-        msg.textContent = "Vui lòng nhập đường dẫn HTTPS hợp lệ của Google Apps Script.";
-        msg.className = "max-w-5xl mx-auto px-4 pb-2.5 text-xs text-rose-600 font-medium";
-        return;
-      }
-
-      msg.textContent = "Đang tải dữ liệu từ Google Sheet...";
-      msg.className = "max-w-5xl mx-auto px-4 pb-2.5 text-xs text-blue-600 font-medium";
-
-      try {
-        const res = await fetch(url, { method: "GET" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
-        if (!Array.isArray(json) || !json.length) {
-          throw new Error("Sheet chưa có dữ liệu hoặc Apps Script trả về rỗng.");
+          ],
+          sa: [
+            { level: 'Vận dụng', stem: 'Một quả bóng được ném lên cao có độ cao $h(t) = -5t^2 + 20t + 1$ (mét) sau $t$ giây. Độ cao cực đại mà quả bóng đạt được là bao nhiêu mét?', ans: '21', sol: 'Đạt cực đại tại $t = -\\frac{20}{2(-5)} = 2$ (giây). Khi đó $h(2) = -20 + 40 + 1 = 21$ (m).' }
+          ]
         }
-        state.data = json;
-        state.sourceLabel = "Đã đồng bộ trực tiếp từ Google Sheet";
-        try { localStorage.setItem("ontap_sheet_api_url", url); } catch (_) {}
-        populateFilterOptions();
-        render();
-        msg.textContent = `Đồng bộ thành công ${json.length} dòng dữ liệu từ Google Sheet!`;
-        msg.className = "max-w-5xl mx-auto px-4 pb-2.5 text-xs text-emerald-700 font-medium";
-        if (!silent) showToast(`Đã tải ${json.length} mục từ Google Sheet`);
-      } catch (err) {
-        if (!silent) {
-          msg.textContent = `Không tải được dữ liệu (${err.message}). Kiểm tra quyền triển khai Apps Script là "Bất kỳ ai" (Anyone) và link /exec.`;
-          msg.className = "max-w-5xl mx-auto px-4 pb-2.5 text-xs text-rose-600 font-medium";
-        } else {
-          state.sourceLabel = "Đang dùng bản lưu sẵn (mở Đồng bộ Sheet để thử lại)";
-          render();
+      },
+
+      'T11-B01': {
+        theory: [
+          {
+            title: '1. Đơn vị đo góc và độ dài cung tròn',
+            body: '• $180^\\circ = \\pi\\text{ rad} \\Rightarrow \\alpha_{\\text{rad}} = \\alpha_{\\text{độ}} \\cdot \\dfrac{\\pi}{180}$ và $\\alpha_{\\text{độ}} = \\alpha_{\\text{rad}} \\cdot \\dfrac{180}{\\pi}$.<br/>• Độ dài cung tròn bán kính $R$ có số đo $\\alpha$ (rad): $l = R\\cdot \\alpha$.',
+            note: 'Hệ thức cơ bản: $\\sin^2\\alpha + \\cos^2\\alpha = 1$; $1 + \\tan^2\\alpha = \\dfrac{1}{\\cos^2\\alpha}$; $1 + \\cot^2\\alpha = \\dfrac{1}{\\sin^2\\alpha}$.'
+          },
+          {
+            title: '2. Dấu của các giá trị lượng giác theo góc phần tư',
+            body: '• Góc phần tư I $(0; \\frac{\\pi}{2})$: $\\sin > 0,\\; \\cos > 0,\\; \\tan > 0$.<br/>• Góc phần tư II $(\\frac{\\pi}{2}; \\pi)$: $\\sin > 0,\\; \\cos < 0,\\; \\tan < 0$.<br/>• Góc phần tư III $(\\pi; \\frac{3\\pi}{2})$: $\\sin < 0,\\; \\cos < 0,\\; \\tan > 0$.<br/>• Góc phần tư IV $(\\frac{3\\pi}{2}; 2\\pi)$: $\\sin < 0,\\; \\cos > 0,\\; \\tan < 0$.',
+            note: 'Ghi nhớ nhanh: "Nhất cả, Nhì sin, Tam tang, Tứ cos".'
+          }
+        ],
+        types: [
+          {
+            code: 'Dạng 1',
+            name: 'Đổi đơn vị độ ↔ radian và tính độ dài cung',
+            method: 'Áp dụng trực tiếp công thức chuyển đổi $\\dfrac{a^\\circ}{180^\\circ} = \\dfrac{\\alpha}{\\pi}$ và $l = R\\alpha$.',
+            examples: [
+              {
+                title: 'Ví dụ 1 (Nhận biết)',
+                q: 'Đổi góc $135^\\circ$ sang radian và tính độ dài cung tròn ứng với góc đó trên đường tròn bán kính $R = 8\\text{ cm}$.',
+                sol: '$135^\\circ = 135 \\cdot \\dfrac{\\pi}{180} = \\dfrac{3\\pi}{4}\\text{ rad}$.<br/>Độ dài cung: $l = R\\alpha = 8 \\cdot \\dfrac{3\\pi}{4} = 6\\pi\\text{ cm}$.'
+              }
+            ]
+          },
+          {
+            code: 'Dạng 2',
+            name: 'Tính các giá trị lượng giác khi biết một giá trị và miền góc',
+            method: 'Dùng hệ thức cơ bản để tìm bình phương, sau đó dựa vào miền của $\\alpha$ để chọn dấu $+$ hoặc $-$.',
+            examples: [
+              {
+                title: 'Ví dụ 2 (Thông hiểu)',
+                q: 'Cho $\\sin\\alpha = \\dfrac{3}{5}$ và $\\dfrac{\\pi}{2} < \\alpha < \\pi$. Tính $\\cos\\alpha$ và $\\tan\\alpha$.',
+                sol: 'Vì $\\dfrac{\\pi}{2} < \\alpha < \\pi$ (góc phần tư II) nên $\\cos\\alpha < 0$.<br/>$\\cos\\alpha = -\\sqrt{1 - \\sin^2\\alpha} = -\\sqrt{1 - \\dfrac{9}{25}} = -\\dfrac{4}{5}$.<br/>Suy ra $\\tan\\alpha = \\dfrac{\\sin\\alpha}{\\cos\\alpha} = -\\dfrac{3}{4}$.'
+              }
+            ]
+          }
+        ],
+        exercises: {
+          mcq: [
+            { level: 'Nhận biết', stem: 'Góc có số đo $\\dfrac{5\\pi}{6}$ đổi sang độ bằng:', options: ['A. $120^\\circ$.', 'B. $150^\\circ$.', 'C. $135^\\circ$.', 'D. $210^\\circ$.'], ans: 'B', sol: '$\\dfrac{5\\pi}{6} = \\dfrac{5 \\cdot 180^\\circ}{6} = 150^\\circ$.' },
+            { level: 'Thông hiểu', stem: 'Nếu $\\cos\\alpha = \\dfrac{5}{13}$ và $-\\dfrac{\\pi}{2} < \\alpha < 0$ thì $\\sin\\alpha$ bằng:', options: ['A. $\\dfrac{12}{13}$.', 'B. $-\\dfrac{12}{13}$.', 'C. $-\\dfrac{5}{12}$.', 'D. $\\dfrac{5}{12}$.'], ans: 'B', sol: 'Góc phần tư IV nên $\\sin\\alpha < 0$: $\\sin\\alpha = -\\sqrt{1 - \\frac{25}{169}} = -\\frac{12}{13}$.' },
+            { level: 'Vận dụng', stem: 'Cho $\\tan\\alpha = 2$. Giá trị của biểu thức $P = \\dfrac{3\\sin\\alpha - \\cos\\alpha}{\\sin\\alpha + 2\\cos\\alpha}$ là:', options: ['A. $\\dfrac{5}{4}$.', 'B. $\\dfrac{7}{4}$.', 'C. $\\dfrac{5}{3}$.', 'D. $1$.'], ans: 'A', sol: 'Chia cả tử và mẫu cho $\\cos\\alpha$: $P = \\dfrac{3\\tan\\alpha - 1}{\\tan\\alpha + 2} = \\dfrac{6 - 1}{2 + 2} = \\dfrac{5}{4}$.' }
+          ],
+          tf: [
+            {
+              level: 'Thông hiểu',
+              stem: 'Cho góc lượng giác $\\alpha$ thỏa mãn $\\pi < \\alpha < \\dfrac{3\\pi}{2}$ và $\\cos\\alpha = -\\dfrac{3}{5}$.',
+              items: [
+                'a) $\\alpha$ thuộc góc phần tư thứ III.',
+                'b) $\\sin\\alpha > 0$.',
+                'c) $\\sin\\alpha = -\\dfrac{4}{5}$.',
+                'd) $\\tan\\alpha = \\dfrac{4}{3}$.'
+              ],
+              ans: 'Đ, S, Đ, Đ',
+              sol: 'Trong góc phần tư III: $\\sin\\alpha < 0, \\cos\\alpha < 0, \\tan\\alpha > 0$.'
+            }
+          ],
+          sa: [
+            { level: 'Vận dụng', stem: 'Một bánh xe đạp có bán kính $35\\text{ cm}$ quay được một góc $120^\\circ$. Điểm trên vành bánh xe đã di chuyển quãng đường dài bao nhiêu cm? (lấy $\\pi \\approx 3{,}14$, làm tròn đến hàng phần mười)', ans: '73,3', sol: '$120^\\circ = \\frac{2\\pi}{3}$. $l = 35 \\cdot \\frac{2\\pi}{3} \\approx 73{,}3\\text{ cm}$.' }
+          ]
+        }
+      },
+
+      'T11-B06': {
+        theory: [
+          {
+            title: '1. Định nghĩa và các công thức cốt lõi của Cấp số cộng (CSC)',
+            body: 'Dãy số $(u_n)$ là cấp số cộng với công sai $d$ nếu: $u_{n+1} = u_n + d$ ($\\forall n \\ge 1$).<br/>• <strong>Số hạng tổng quát:</strong> $u_n = u_1 + (n - 1)d$.<br/>• <strong>Tính chất:</strong> $u_k = \\dfrac{u_{k-1} + u_{k+1}}{2}$ ($k \\ge 2$).<br/>• <strong>Tổng $n$ số hạng đầu:</strong> $$S_n = \\dfrac{n(u_1 + u_n)}{2} = \\dfrac{n[2u_1 + (n-1)d]}{2}$$',
+            note: 'Mọi bài toán tìm $u_1, d$ đều quy về lập hệ hai phương trình theo hai ẩn $u_1$ và $d$.'
+          }
+        ],
+        types: [
+          {
+            code: 'Dạng 1',
+            name: 'Tìm số hạng đầu $u_1$, công sai $d$ và số hạng thứ $n$',
+            method: 'Biểu diễn tất cả các số hạng theo $u_1$ và $d$ bằng công thức $u_n = u_1 + (n-1)d$.',
+            examples: [
+              {
+                title: 'Ví dụ 1 (Thông hiểu)',
+                q: 'Cho cấp số cộng $(u_n)$ biết $u_3 = 7$ và $u_7 = 19$. Tìm $u_1, d$ và $u_{15}$.',
+                sol: 'Ta có hệ $\\begin{cases} u_1 + 2d = 7 \\\\ u_1 + 6d = 19 \\end{cases} \\Rightarrow 4d = 12 \\Rightarrow d = 3,\\; u_1 = 1$.<br/>Vậy $u_{15} = u_1 + 14d = 1 + 42 = 43$.'
+              }
+            ]
+          },
+          {
+            code: 'Dạng 2',
+            name: 'Tính tổng $n$ số hạng đầu & bài toán thực tiễn',
+            method: 'Xác định $u_1, d, n$ và áp dụng công thức $S_n$.',
+            examples: [
+              {
+                title: 'Ví dụ 2 (Vận dụng)',
+                q: 'Một khán phòng có $15$ hàng ghế: hàng đầu có $20$ ghế, mỗi hàng sau nhiều hơn hàng liền trước $2$ ghế. Hỏi khán phòng có tất cả bao nhiêu ghế?',
+                sol: 'Số ghế mỗi hàng tạo thành CSC có $u_1 = 20, d = 2, n = 15$.<br/>Tổng số ghế: $S_{15} = \\dfrac{15[2\\cdot 20 + 14\\cdot 2]}{2} = \\dfrac{15 \\cdot 68}{2} = 510$ (ghế).'
+              }
+            ]
+          }
+        ],
+        exercises: {
+          mcq: [
+            { level: 'Nhận biết', stem: 'Cho CSC $(u_n)$ có $u_1 = -2$ và $d = 5$. Số hạng $u_4$ bằng:', options: ['A. $13$.', 'B. $18$.', 'C. $8$.', 'D. $15$.'], ans: 'A', sol: '$u_4 = -2 + 3\\cdot 5 = 13$.' },
+            { level: 'Thông hiểu', stem: 'Tổng $10$ số hạng đầu của CSC có $u_1 = 3, d = 4$ là:', options: ['A. $210$.', 'B. $200$.', 'C. $190$.', 'D. $220$.'], ans: 'A', sol: '$S_{10} = \\frac{10(6 + 36)}{2} = 210$.' },
+            { level: 'Thông hiểu', stem: 'Cho ba số $2;\\; x;\\; 10$ theo thứ tự lập thành một cấp số cộng. Giá trị của $x$ là:', options: ['A. $5$.', 'B. $6$.', 'C. $7$.', 'D. $8$.'], ans: 'B', sol: '$x = \\frac{2 + 10}{2} = 6$.' }
+          ],
+          tf: [
+            {
+              level: 'Thông hiểu',
+              stem: 'Cho cấp số cộng $(u_n)$ có $u_2 = 5$ và $u_5 = 14$.',
+              items: [
+                'a) Công sai của cấp số cộng là $d = 3$.',
+                'b) Số hạng đầu $u_1 = 1$.',
+                'c) Số hạng $u_{10} = 29$.',
+                'd) Tổng $10$ số hạng đầu bằng $155$.'
+              ],
+              ans: 'Đ, S, Đ, Đ',
+              sol: '$3d = 14 - 5 = 9 \\Rightarrow d = 3, u_1 = 2$. $u_{10} = 2 + 27 = 29$. $S_{10} = \\frac{10(2+29)}{2} = 155$.'
+            }
+          ],
+          sa: [
+            { level: 'Vận dụng', stem: 'Cho CSC $(u_n)$ có $u_1 = 4, d = 3$. Hỏi số $301$ là số hạng thứ bao nhiêu của dãy?', ans: '100', sol: '$4 + (n-1)\\cdot 3 = 301 \\Leftrightarrow 3(n-1) = 297 \\Leftrightarrow n = 100$.' }
+          ]
+        }
+      },
+
+      'T12-B01': {
+        theory: [
+          {
+            title: '1. Tính đơn điệu của hàm số',
+            body: 'Giả sử hàm số $y = f(x)$ có đạo hàm trên khoảng $K$:<br/>• Nếu $f\'(x) > 0$ với mọi $x \\in K$ thì $f$ <strong>đồng biến</strong> trên $K$.<br/>• Nếu $f\'(x) < 0$ với mọi $x \\in K$ thì $f$ <strong>nghịch biến</strong> trên $K$.<br/>• Nếu $f\'(x) \\ge 0$ (hoặc $\\le 0$) và chỉ bằng $0$ tại hữu hạn điểm trên $K$ thì $f$ đồng biến (hoặc nghịch biến) trên $K$.',
+            note: 'Với hàm phân thức $y = \\frac{ax+b}{cx+d}$, tuyệt đối không dùng kí hiệu $\\cup$ khi kết luận khoảng đơn điệu!'
+          },
+          {
+            title: '2. Cực trị của hàm số',
+            body: '• Nếu $f\'(x)$ đổi dấu từ $+$ sang $-$ khi đi qua $x_0$ thì $x_0$ là điểm <strong>cực đại</strong>.<br/>• Nếu $f\'(x)$ đổi dấu từ $-$ sang $+$ khi đi qua $x_0$ thì $x_0$ là điểm <strong>cực tiểu</strong>.<br/>• Lưu ý phân biệt: <em>điểm cực trị của hàm số</em> ($x_0$), <em>giá trị cực trị</em> ($y_0 = f(x_0)$) và <em>điểm cực trị của đồ thị</em> ($M(x_0; y_0)$).',
+            note: 'Hàm số vẫn có thể đạt cực trị tại điểm $x_0$ mà $f\'(x_0)$ không xác định (nhưng $f$ liên tục tại $x_0$).'
+          }
+        ],
+        types: [
+          {
+            code: 'Dạng 1',
+            name: 'Xét tính đơn điệu và tìm cực trị của hàm số đa thức, phân thức',
+            method: 'B1: Tìm tập xác định $D$. B2: Tính $y\'$ và giải $y\' = 0$. B3: Lập bảng xét dấu $y\'$ (hoặc bảng biến thiên). B4: Kết luận.',
+            examples: [
+              {
+                title: 'Ví dụ 1 (Thông hiểu)',
+                q: 'Tìm các khoảng đồng biến, nghịch biến và cực trị của hàm số $y = x^3 - 3x^2 + 2$.',
+                sol: '• TXĐ: $D = \\mathbb{R}$.<br/>• $y\' = 3x^2 - 6x = 3x(x - 2)$. Cho $y\' = 0 \\Leftrightarrow x = 0$ hoặc $x = 2$.<br/>• Bảng xét dấu: $y\' > 0$ trên $(-\\infty; 0)$ và $(2; +\\infty)$; $y\' < 0$ trên $(0; 2)$.<br/>• Kết luận: Đồng biến trên $(-\\infty; 0)$ và $(2; +\\infty)$; nghịch biến trên $(0; 2)$. Đạt CĐ tại $x = 0, y_{\\text{CĐ}} = 2$; đạt CT tại $x = 2, y_{\\text{CT}} = -2$.'
+              },
+              {
+                title: 'Ví dụ 2 (Vận dụng)',
+                q: 'Tìm tất cả giá trị thực của tham số $m$ để hàm số $y = \\dfrac{1}{3}x^3 - mx^2 + (m^2 - 4)x + 3$ đạt cực đại tại $x = 3$.',
+                sol: '$y\' = x^2 - 2mx + m^2 - 4$; $y\'\' = 2x - 2m$.<br/>Điều kiện cần: $y\'(3) = 0 \\Leftrightarrow 9 - 6m + m^2 - 4 = 0 \\Leftrightarrow m^2 - 6m + 5 = 0 \\Leftrightarrow m = 1$ hoặc $m = 5$.<br/>Kiểm tra điều kiện đủ:<br/>• $m = 1 \\Rightarrow y\'\'(3) = 6 - 2 = 4 > 0$ (cực tiểu — loại).<br/>• $m = 5 \\Rightarrow y\'\'(3) = 6 - 10 = -4 < 0$ (cực đại — nhận).<br/>Vậy $m = 5$.'
+              }
+            ]
+          },
+          {
+            code: 'Dạng 2',
+            name: 'Đọc bảng biến thiên và đồ thị đạo hàm $f\'(x)$',
+            method: 'Số điểm cực trị của $f(x)$ bằng số nghiệm <strong>đổi dấu</strong> (nghiệm bội lẻ) của phương trình $f\'(x) = 0$.',
+            examples: [
+              {
+                title: 'Ví dụ 3 (Vận dụng)',
+                q: 'Cho hàm số $y = f(x)$ có đạo hàm $f\'(x) = x(x - 1)^2(x + 2)^3$. Hỏi hàm số $f(x)$ có bao nhiêu điểm cực trị?',
+                sol: 'Phương trình $f\'(x) = 0$ có các nghiệm: $x = 0$ (bội 1), $x = 1$ (bội 2), $x = -2$ (bội 3).<br/>Chỉ các nghiệm bội lẻ mới làm $f\'(x)$ đổi dấu là $x = 0$ và $x = -2$.<br/>Vậy hàm số có <strong>2 điểm cực trị</strong>.'
+              }
+            ]
+          }
+        ],
+        exercises: {
+          mcq: [
+            { level: 'Nhận biết', stem: 'Hàm số $y = x^3 - 3x + 1$ nghịch biến trên khoảng nào dưới đây?', options: ['A. $(-\\infty; -1)$.', 'B. $(-1; 1)$.', 'C. $(1; +\\infty)$.', 'D. $(0; 2)$.'], ans: 'B', sol: '$y\' = 3x^2 - 3 < 0 \\Leftrightarrow -1 < x < 1$.' },
+            { level: 'Thông hiểu', stem: 'Điểm cực tiểu của hàm số $y = x^4 - 2x^2 + 3$ là:', options: ['A. $x = 0$.', 'B. $x = 1$ và $x = -1$.', 'C. $y = 2$.', 'D. $y = 3$.'], ans: 'B', sol: '$y\' = 4x^3 - 4x = 4x(x-1)(x+1)$. Đổi dấu $-$ sang $+$ tại $x = \\pm 1$.' },
+            { level: 'Thông hiểu', stem: 'Hàm số $y = \\dfrac{2x - 1}{x + 1}$ có bao nhiêu điểm cực trị?', options: ['A. $0$.', 'B. $1$.', 'C. $2$.', 'D. $3$.'], ans: 'A', sol: '$y\' = \\dfrac{3}{(x+1)^2} > 0\\; \\forall x \\ne -1$, hàm không có cực trị.' },
+            { level: 'Vận dụng', stem: 'Số điểm cực trị của hàm số $f(x)$ biết $f\'(x) = (x+1)(x-2)^2(x-3)^4(x+5)$ là:', options: ['A. $1$.', 'B. $2$.', 'C. $3$.', 'D. $4$.'], ans: 'B', sol: 'Hai nghiệm bội lẻ là $x = -1$ và $x = -5$.' }
+          ],
+          tf: [
+            {
+              level: 'Thông hiểu',
+              stem: 'Cho hàm số $y = \\dfrac{x^2 - 2x + 2}{x - 1}$.',
+              items: [
+                'a) Tập xác định của hàm số là $D = \\mathbb{R} \\setminus \\{1\\}$.',
+                'b) Đạo hàm của hàm số là $y\' = \\dfrac{x^2 - 2x}{(x - 1)^2}$.',
+                'c) Hàm số đồng biến trên khoảng $(0; 2)$.',
+                'd) Giá trị cực đại của hàm số nhỏ hơn giá trị cực tiểu của hàm số.'
+              ],
+              ans: 'Đ, Đ, S, Đ',
+              sol: 'a) Đúng. b) Đúng. c) Sai vì trên $(0;1)$ và $(1;2)$ có $y\' < 0$ (nghịch biến). d) Đúng vì $y_{\\text{CĐ}} = y(0) = -2 < y_{\\text{CT}} = y(2) = 2$.'
+            }
+          ],
+          sa: [
+            { level: 'Vận dụng', stem: 'Tìm tổng tất cả các giá trị nguyên của tham số $m \\in [-5; 5]$ để hàm số $y = \\dfrac{mx + 4}{x + m}$ nghịch biến trên từng khoảng xác định.', ans: '0', sol: '$y\' = \\frac{m^2 - 4}{(x+m)^2} < 0 \\Leftrightarrow -2 < m < 2 \\Rightarrow m \\in \\{-1; 0; 1\\}$. Tổng bằng $0$.' },
+            { level: 'Vận dụng cao', stem: 'Biết hàm số $y = x^3 - 3x^2 - 9x + 5$ đạt cực đại tại $x_1$ và đạt cực tiểu tại $x_2$. Tính giá trị biểu thức $T = x_1^2 + x_2^2$.', ans: '10', sol: '$y\' = 3x^2 - 6x - 9 = 0 \\Leftrightarrow x_1 = -1,\\; x_2 = 3 \\Rightarrow T = (-1)^2 + 3^2 = 10$.' }
+          ]
+        }
+      },
+
+      'T12-B11': {
+        theory: [
+          {
+            title: '1. Định nghĩa và bảng nguyên hàm cơ bản cần thuộc',
+            body: 'Hàm số $F(x)$ là nguyên hàm của $f(x)$ trên $K$ nếu $F\'(x) = f(x)$ với mọi $x \\in K$.<br/>• $\\int x^\\alpha\\,dx = \\dfrac{x^{\\alpha+1}}{\\alpha+1} + C$ ($\\alpha \\ne -1$) &nbsp;|&nbsp; $\\int \\dfrac{1}{x}\\,dx = \\ln|x| + C$<br/>• $\\int e^x\\,dx = e^x + C$ &nbsp;|&nbsp; $\\int a^x\\,dx = \\dfrac{a^x}{\\ln a} + C$<br/>• $\\int \\cos x\\,dx = \\sin x + C$ &nbsp;|&nbsp; $\\int \\sin x\\,dx = -\\cos x + C$<br/>• $\\int \\dfrac{1}{\\cos^2 x}\\,dx = \\tan x + C$ &nbsp;|&nbsp; $\\int \\dfrac{1}{\\sin^2 x}\\,dx = -\\cot x + C$',
+            note: 'Luôn kiểm tra lại kết quả nguyên hàm bằng cách đạo hàm ngược lại!'
+          }
+        ],
+        types: [
+          {
+            code: 'Dạng 1',
+            name: 'Tìm nguyên hàm bằng bảng công thức & biến đổi đại số',
+            method: 'Khai triển lũy thừa/tích, tách phân thức thành tổng các hạng tử cơ bản rồi áp dụng tính chất tuyến tính.',
+            examples: [
+              {
+                title: 'Ví dụ 1 (Nhận biết)',
+                q: 'Tìm nguyên hàm $I = \\int \\left(3x^2 - \\dfrac{2}{x} + e^x\\right) dx$ trên $(0; +\\infty)$.',
+                sol: '$I = 3\\cdot \\dfrac{x^3}{3} - 2\\ln x + e^x + C = x^3 - 2\\ln x + e^x + C$.'
+              }
+            ]
+          },
+          {
+            code: 'Dạng 2',
+            name: 'Tìm nguyên hàm thỏa mãn điều kiện ban đầu $F(x_0) = y_0$',
+            method: 'Tìm họ nguyên hàm $F(x) + C$, thay $x = x_0$ để xác định hằng số $C$.',
+            examples: [
+              {
+                title: 'Ví dụ 2 (Thông hiểu)',
+                q: 'Tìm nguyên hàm $F(x)$ của hàm số $f(x) = 2x + \\sin x$ biết $F(0) = 3$.',
+                sol: '$F(x) = \\int (2x + \\sin x)\\,dx = x^2 - \\cos x + C$.<br/>Vì $F(0) = 3 \\Rightarrow 0 - 1 + C = 3 \\Rightarrow C = 4$.<br/>Vậy $F(x) = x^2 - \\cos x + 4$.'
+              }
+            ]
+          }
+        ],
+        exercises: {
+          mcq: [
+            { level: 'Nhận biết', stem: 'Họ nguyên hàm của hàm số $f(x) = 4x^3 - 2x + 1$ là:', options: ['A. $x^4 - x^2 + x + C$.', 'B. $12x^2 - 2 + C$.', 'C. $x^4 - 2x^2 + x + C$.', 'D. $4x^4 - x^2 + C$.'], ans: 'A', sol: 'Áp dụng công thức $\\int x^n dx = \\frac{x^{n+1}}{n+1} + C$.' },
+            { level: 'Thông hiểu', stem: 'Nguyên hàm của $f(x) = e^x + \\cos x$ là:', options: ['A. $e^x - \\sin x + C$.', 'B. $e^x + \\sin x + C$.', 'C. $e^x + \\cos x + C$.', 'D. $xe^{x-1} + \\sin x + C$.'], ans: 'B', sol: '$(\\sin x)\' = \\cos x$, $(e^x)\' = e^x$.' },
+            { level: 'Vận dụng', stem: 'Cho $F(x)$ là một nguyên hàm của $f(x) = 2x + 1$ thỏa mãn $F(1) = 4$. Giá trị $F(3)$ bằng:', options: ['A. $12$.', 'B. $14$.', 'C. $16$.', 'D. $18$.'], ans: 'B', sol: '$F(x) = x^2 + x + C$. $F(1) = 2 + C = 4 \\Rightarrow C = 2$. $F(3) = 9 + 3 + 2 = 14$.' }
+          ],
+          tf: [
+            {
+              level: 'Thông hiểu',
+              stem: 'Cho hàm số $f(x) = 3x^2 + 2e^x$.',
+              items: [
+                'a) $F(x) = x^3 + 2e^x$ là một nguyên hàm của $f(x)$.',
+                'b) Mọi nguyên hàm của $f(x)$ đều có dạng $x^3 + 2e^x + C$.',
+                'c) Nguyên hàm $G(x)$ thỏa $G(0) = 5$ có giá trị $G(0) - 2 = 3$.',
+                'd) Đạo hàm của $\\int f(x)\\,dx$ bằng $6x + 2e^x$.'
+              ],
+              ans: 'Đ, Đ, Đ, S',
+              sol: 'd) Sai vì đạo hàm của nguyên hàm của $f(x)$ phải bằng chính $f(x) = 3x^2 + 2e^x$.'
+            }
+          ],
+          sa: [
+            { level: 'Vận dụng', stem: 'Một vật chuyển động thẳng với vận tốc $v(t) = 3t^2 + 2t$ (m/s). Biết tại thời điểm $t = 0$ vật ở vị trí $s(0) = 2$ (m). Quãng đường/vị trí $s(2)$ của vật tại $t = 2$ giây là bao nhiêu mét?', ans: '14', sol: '$s(t) = \\int (3t^2 + 2t)\\,dt = t^3 + t^2 + C$. Vì $s(0) = 2 \\Rightarrow C = 2$. Do đó $s(2) = 8 + 4 + 2 = 14$ (m).' }
+          ]
         }
       }
-    }
+    };
 
-    function bindEvents() {
-      document.getElementById("btnModeStudent").addEventListener("click", () => {
-        state.mode = "student";
-        render();
-      });
-      document.getElementById("btnModeTeacher").addEventListener("click", () => {
-        state.mode = "teacher";
-        render();
-      });
-      document.getElementById("btnPrint").addEventListener("click", () => {
-        window.print();
-      });
-      document.getElementById("btnToggleSync").addEventListener("click", () => {
-        document.getElementById("syncPanel").classList.toggle("hidden");
-      });
-      document.getElementById("btnSyncNow").addEventListener("click", () => syncFromGoogleSheet(false));
-      document.getElementById("btnUseDemo").addEventListener("click", () => {
-        state.data = EMBEDDED_DATA;
-        state.sourceLabel = "Dữ liệu xem trước từ tab Khoi12";
-        populateFilterOptions();
-        render();
-        showToast("Đã quay về dữ liệu mẫu 36 mục");
-      });
+    const GAS_CODE_TEMPLATE = `/**
+ * KHO GOOGLE SHEET: NganHang_BaiTap_OnTap (Khoi10, Khoi11, Khoi12 — 14 cột A–N)
+ * Hướng dẫn:
+ * 1. Mở NganHang_BaiTap_OnTap → Tiện ích mở rộng → Apps Script
+ * 2. Dán mã này vào Code.gs → Lưu
+ * 3. Triển khai → Tùy chọn triển khai mới → Ứng dụng web
+ *    - Thực thi với tư cách: Tôi
+ *    - Ai có quyền truy cập: Bất kỳ ai
+ * 4. Sao chép URL Web App dán vào ô "URL Google Apps Script Web App" trong nút "Kho Sheet"
+ */
 
-      const onFilterChange = () => {
-        state.filters.khoi = document.getElementById("filterKhoi").value;
-        state.filters.chuong = document.getElementById("filterChuong").value;
-        state.filters.bai = document.getElementById("filterBai").value;
-        state.filters.dang = document.getElementById("filterDang").value;
-        state.filters.loai = document.getElementById("filterLoai").value;
-        state.filters.mucDo = document.getElementById("filterMucDo").value;
-        populateFilterOptions();
-        render();
-      };
+const TABS = ['Khoi10', 'Khoi11', 'Khoi12'];
+const HEADERS = ['ID','Khoi','Chuong','Bai','Dang','ThuTu','Loai','MucDo','CauHoi','DapAn','DapAnDung','LoiGiai','HinhAnh','HienThi'];
 
-      ["filterKhoi", "filterChuong", "filterBai", "filterDang", "filterLoai", "filterMucDo"].forEach(id => {
-        document.getElementById(id).addEventListener("change", onFilterChange);
+function jsonOut(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function parseLessonKey(idStr, khoi, baiStr) {
+  const m = /^(\d+)b(\d+)_/i.exec(String(idStr || '').trim());
+  if (m) return 'T' + m[1] + '-B' + String(m[2]).padStart(2, '0');
+  const mb = /Bài\s*(\d+)/i.exec(String(baiStr || ''));
+  if (khoi && mb) return 'T' + khoi + '-B' + String(mb[1]).padStart(2, '0');
+  return null;
+}
+
+function doGet(e) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const lessons = {};
+    let totalRows = 0;
+
+    const ensure = (key) => {
+      if (!lessons[key]) lessons[key] = { theory: [], types: [], exercises: { mcq: [], tf: [], sa: [] } };
+      return lessons[key];
+    };
+
+    TABS.forEach(tabName => {
+      const sh = ss.getSheetByName(tabName);
+      if (!sh || sh.getLastRow() < 2) return;
+      const data = sh.getDataRange().getValues();
+      const hdr = data[0].map(String);
+      const col = (name) => hdr.indexOf(name);
+
+      data.slice(1).forEach(r => {
+        const id = String(r[col('ID')] || '').trim();
+        if (!id) return;
+        const hienthi = String(r[col('HienThi')] ?? '1').trim();
+        if (hienthi === '0') return;
+
+        totalRows++;
+        const khoi = String(r[col('Khoi')] || tabName.replace('Khoi', '')).trim();
+        const bai = String(r[col('Bai')] || '');
+        const dang = String(r[col('Dang')] || 'Chung').trim();
+        const loai = String(r[col('Loai')] || '').trim().toLowerCase();
+        const mucdo = String(r[col('MucDo')] || 'Thông hiểu').trim();
+        const cauhoi = String(r[col('CauHoi')] || '').trim();
+        const dapan = String(r[col('DapAn')] || '').trim();
+        const dapandung = String(r[col('DapAnDung')] || '').trim();
+        const loigiai = String(r[col('LoiGiai')] || '').trim();
+        const hinhanh = String(r[col('HinhAnh')] || '').trim();
+
+        const key = parseLessonKey(id, khoi, bai);
+        if (!key) return;
+        const L = ensure(key);
+
+        if (loai === 'kienthuc') {
+          L.theory.push({ id, title: dang || id, body: cauhoi, note: loigiai, img: hinhanh });
+        } else if (loai === 'vidu') {
+          let d = L.types.find(x => x.name === dang);
+          if (!d) {
+            const parts = dang.split('.');
+            const code = parts.length > 1 && /^Dạng/i.test(parts[0]) ? parts[0].trim() : 'Dạng ' + (L.types.length + 1);
+            d = { code, name: dang.replace(/^Dạng\s*\d+\s*[\.:]\s*/i, '').trim() || dang, method: '', examples: [] };
+            L.types.push(d);
+          }
+          d.examples.push({ id, title: id + ' (' + mucdo + ')', q: cauhoi, sol: loigiai || dapandung, img: hinhanh });
+        } else if (loai === 'tracnghiem') {
+          const opts = dapan ? dapan.split(/\s*\|\s*/) : [];
+          L.exercises.mcq.push({ id, level: mucdo, stem: cauhoi, options: opts, ans: dapandung, sol: loigiai, img: hinhanh });
+        } else if (loai === 'dungsai') {
+          const items = dapan ? dapan.split(/\s*\|\s*/) : [];
+          L.exercises.tf.push({ id, level: mucdo, stem: cauhoi, items, ans: dapandung, sol: loigiai, img: hinhanh });
+        } else if (loai === 'traloingan') {
+          L.exercises.sa.push({ id, level: mucdo, stem: cauhoi, ans: dapandung, sol: loigiai, img: hinhanh });
+        }
       });
-
-      document.getElementById("searchInput").addEventListener("input", e => {
-        state.filters.keyword = e.target.value;
-        render();
-      });
-
-      document.getElementById("btnResetFilters").addEventListener("click", () => {
-        state.filters = { khoi: "", chuong: "", bai: "", dang: "", loai: "", mucDo: "", keyword: "" };
-        document.getElementById("searchInput").value = "";
-        document.getElementById("filterLoai").value = "";
-        document.getElementById("filterMucDo").value = "";
-        populateFilterOptions();
-        render();
-      });
-    }
-
-    window.addEventListener("DOMContentLoaded", () => {
-      let apiUrl = DEFAULT_SHEET_API_URL;
-      try {
-        const saved = localStorage.getItem("ontap_sheet_api_url");
-        if (saved) apiUrl = saved;
-      } catch (_) {}
-      document.getElementById("sheetUrlInput").value = apiUrl;
-
-      populateFilterOptions();
-      bindEvents();
-      render();
-
-      // Tự động đồng bộ dữ liệu mới nhất từ Google Sheet khi mở trang
-      if (apiUrl) syncFromGoogleSheet(true);
     });
 
-    window.addEventListener("load", () => {
-      renderMathInContainer(document.getElementById("contentRoot"));
+    return jsonOut({ ok: true, count: Object.keys(lessons).length, totalRows, lessons });
+  } catch (err) {
+    return jsonOut({ ok: false, error: err.message });
+  }
+}`;
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT (LOCALSTORAGE SAFE)
+    // =========================================================================
+    const STORE_KEY = 'sbt_toan_kntt_v1';
+    const DEFAULT_CFG = {
+      title: 'SÁCH BÀI TẬP & CHUYÊN ĐỀ DẠY THÊM TOÁN THPT',
+      author: 'Thầy Vũ Linh Trường',
+      org: 'Vui Làm Toán · Trường THPT Phan Chu Trinh',
+      year: '2026 – 2027',
+      gasUrl: ''
+    };
+
+    let state = {
+      grade: 10,
+      selectedId: 'T10-B01',
+      mode: 'teacher', // 'teacher' | 'student'
+      tocFilter: 'all',
+      search: '',
+      compact: false,
+      writeLines: true,
+      showQR: true,
+      customColor: '',
+      lessons: {},
+      cfg: { ...DEFAULT_CFG }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.lessons = parsed.lessons || JSON.parse(JSON.stringify(DEFAULT_LESSONS));
+          state.cfg = { ...DEFAULT_CFG, ...(parsed.cfg || {}) };
+          if (parsed.grade) state.grade = parsed.grade;
+          if (parsed.selectedId) state.selectedId = parsed.selectedId;
+          if (typeof parsed.showQR === 'boolean') state.showQR = parsed.showQR;
+          if (parsed.customColor) state.customColor = parsed.customColor;
+          return;
+        }
+      } catch (e) {}
+      state.lessons = JSON.parse(JSON.stringify(DEFAULT_LESSONS));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify({
+          lessons: state.lessons,
+          cfg: state.cfg,
+          grade: state.grade,
+          selectedId: state.selectedId,
+          showQR: state.showQR,
+          customColor: state.customColor
+        }));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 2800);
+    }
+
+    function renderMathIn(el) {
+      if (typeof renderMathInElement === 'function' && el) {
+        try {
+          renderMathInElement(el, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+          });
+        } catch (e) {}
+      }
+    }
+
+    // =========================================================================
+    // 4. UI RENDERING
+    // =========================================================================
+    function hexToRgb(hex) {
+      const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+      return m ? { r: parseInt(m[1], 16), g: parseInt(m[2], 16), b: parseInt(m[3], 16) } : { r: 15, g: 118, b: 110 };
+    }
+    function mixHex(hex, targetHex, weight) {
+      const c = hexToRgb(hex), t = hexToRgb(targetHex);
+      const r = Math.round(c.r * (1 - weight) + t.r * weight);
+      const g = Math.round(c.g * (1 - weight) + t.g * weight);
+      const b = Math.round(c.b * (1 - weight) + t.b * weight);
+      return '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
+    }
+    function defaultGradeColor(grade) {
+      return grade === 11 ? '#1d4ed8' : (grade === 12 ? '#6d28d9' : '#0f766e');
+    }
+
+    function applyGradeTheme() {
+      document.body.classList.remove('grade-10', 'grade-11', 'grade-12');
+      document.body.classList.add('grade-' + state.grade);
+
+      const activeHex = state.customColor || defaultGradeColor(state.grade);
+      document.documentElement.style.setProperty('--grade-color', activeHex);
+      document.documentElement.style.setProperty('--grade-bg', mixHex(activeHex, '#ffffff', 0.92));
+      document.documentElement.style.setProperty('--grade-border', mixHex(activeHex, '#ffffff', 0.65));
+      document.documentElement.style.setProperty('--grade-dark', mixHex(activeHex, '#000000', 0.25));
+
+      const picker = document.getElementById('input-custom-color');
+      if (picker) picker.value = activeHex;
+      document.querySelectorAll('.color-swatch').forEach(sw => {
+        sw.classList.toggle('active', sw.dataset.color.toLowerCase() === activeHex.toLowerCase());
+      });
+
+      document.querySelectorAll('.grade-tab').forEach(btn => {
+        const g = Number(btn.dataset.grade);
+        if (g === state.grade) {
+          btn.className = 'grade-tab px-2.5 sm:px-3 py-1 rounded-md text-xs font-bold transition text-white grade-accent-bg shadow-sm';
+        } else {
+          btn.className = 'grade-tab px-2.5 sm:px-3 py-1 rounded-md text-xs font-bold transition text-slate-600 hover:bg-white';
+        }
+      });
+
+      const modeBtn = document.getElementById('btn-mode-toggle');
+      const modeLbl = document.getElementById('mode-label');
+      if (state.mode === 'teacher') {
+        modeBtn.className = 'px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 text-xs font-semibold flex items-center gap-1.5 transition';
+        modeLbl.textContent = 'Bản GV (Có giải)';
+      } else {
+        modeBtn.className = 'px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition';
+        modeLbl.textContent = 'Bản HS (Ẩn giải)';
+      }
+    }
+
+    function renderTOC() {
+      const listEl = document.getElementById('toc-list');
+      const items = TOC_DATA.filter(x => x.grade === state.grade);
+      const readyCount = items.filter(x => !!state.lessons[x.id]).length;
+
+      document.getElementById('sidebar-grade-title').textContent = `Mục lục Toán ${state.grade} (KNTT)`;
+      document.getElementById('sidebar-stats').textContent = `${readyCount}/${items.length} bài`;
+
+      const q = state.search.trim().toLowerCase();
+      const filtered = items.filter(x => {
+        if (state.tocFilter === 'ready' && !state.lessons[x.id]) return false;
+        if (q && !x.name.toLowerCase().includes(q) && !x.chapter.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">Không tìm thấy bài học phù hợp.</div>`;
+        return;
+      }
+
+      // Group by Tap & Chapter
+      const groups = {};
+      filtered.forEach(item => {
+        const key = `Tập ${item.tap} · ${item.chapter}`;
+        if (!groups[key]) groups[key] = [];
+        groups[key].push(item);
+      });
+
+      listEl.innerHTML = Object.entries(groups).map(([chapterTitle, lessons]) => `
+        <div class="mb-2">
+          <div class="px-2 py-1 text-[10.5px] font-extrabold uppercase tracking-wide text-slate-500 bg-slate-50 rounded">
+            ${chapterTitle}
+          </div>
+          <div class="mt-1 space-y-0.5">
+            ${lessons.map(l => {
+              const active = l.id === state.selectedId;
+              const ready = !!state.lessons[l.id];
+              return `
+                <button data-lesson-id="${l.id}" class="toc-item w-full text-left px-2.5 py-2 rounded-lg text-xs flex items-start gap-2 transition ${active ? 'grade-soft-bg border grade-soft-border font-bold text-slate-900' : 'hover:bg-slate-50 text-slate-700 border border-transparent'}">
+                  <span class="mt-0.5 w-2 h-2 rounded-full shrink-0 ${ready ? 'bg-emerald-500' : 'bg-slate-300'}"></span>
+                  <span class="leading-snug flex-1">${l.name}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('.toc-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedId = btn.dataset.lessonId;
+          saveState();
+          renderTOC();
+          renderLesson();
+          closeMobileSidebar();
+        });
+      });
+    }
+
+    function toAsciiKey(str) {
+      return String(str || '')
+        .replace(/Đ/g, 'D').replace(/đ/g, 'd')
+        .replace(/\s+/g, '')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function escapeAttr(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function buildQRStrip(key, caption, payload) {
+      return `
+        <div class="qr-answer-strip">
+          <div class="text-[11.5px] leading-snug text-slate-700 flex-1">
+            <div class="font-extrabold grade-accent-text uppercase tracking-wide text-[10.5px]">Mã QR tự kiểm tra đáp số</div>
+            <div class="mt-0.5 font-medium">${caption}</div>
+            <div class="text-[10.5px] text-slate-500 mt-0.5">Mở camera điện thoại quét mã bên phải để xem nhanh kết quả ngắn gọn.</div>
+          </div>
+          <div class="qr-box shrink-0" data-qr-text="${escapeAttr(payload)}" id="qr-${escapeAttr(key)}"></div>
+        </div>
+      `;
+    }
+
+    function hydrateQRCodes(container) {
+      if (!container || typeof QRCode !== 'function') return;
+      container.querySelectorAll('[data-qr-text]').forEach(el => {
+        const text = el.getAttribute('data-qr-text') || '';
+        el.innerHTML = '';
+        if (!text) return;
+        try {
+          new QRCode(el, {
+            text: text,
+            width: 74,
+            height: 74,
+            colorDark: '#0f172a',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M
+          });
+        } catch (e) {}
+      });
+    }
+
+    function buildLessonHTML(tocItem, lessonData, mode, compact, writeLines) {
+      const isTeacher = mode === 'teacher';
+      const compactCls = compact ? 'compact-mode' : '';
+
+      if (!lessonData) {
+        return `
+          <article class="a4-paper ${compactCls}">
+            <div class="border-b-2 grade-accent-border pb-3 mb-5 flex items-start justify-between gap-4">
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider grade-accent-text">Toán ${tocItem.grade} · Tập ${tocItem.tap} · ${tocItem.chapter}</div>
+                <h1 class="text-xl font-extrabold text-slate-900 mt-0.5">${tocItem.name}</h1>
+              </div>
+              <div class="text-right text-[10.5px] text-slate-500 shrink-0">
+                <div class="font-bold text-slate-700">${state.cfg.author}</div>
+                <div>${state.cfg.org}</div>
+              </div>
+            </div>
+            <div class="p-8 border-2 border-dashed border-slate-300 rounded-xl text-center bg-slate-50 no-print">
+              <div class="text-slate-800 font-bold text-sm mb-1">Bài học này chưa có nội dung</div>
+              <p class="text-xs text-slate-500 mb-4 max-w-md mx-auto">Bạn có thể khởi tạo khung bài rỗng để tự thêm lý thuyết, dạng toán &amp; bài tập, hoặc tải dữ liệu hàng loạt từ Google Sheet.</p>
+              <button data-init-lesson="${tocItem.id}" class="btn-init-lesson px-4 py-2 rounded-lg grade-accent-bg text-white text-xs font-bold hover:opacity-90">
+                + Khởi tạo khung bài học này
+              </button>
+            </div>
+          </article>
+        `;
+      }
+
+      // 1. Theory
+      const theoryHtml = (lessonData.theory || []).map(t => `
+        <div class="theory-box">
+          <div class="font-bold text-slate-900 mb-1">${t.title}</div>
+          <div class="text-slate-800">${t.body}</div>
+          ${t.note ? `<div class="mt-1.5 text-[12px] italic text-slate-600"><strong>Lưu ý:</strong> ${t.note}</div>` : ''}
+        </div>
+      `).join('') || `<p class="text-xs italic text-slate-400">Chưa cập nhật lý thuyết trọng tâm.</p>`;
+
+      // 2. Problem Types & Worked Examples
+      const typesHtml = (lessonData.types || []).map(d => `
+        <div class="dang-card">
+          <div class="dang-header">
+            <span class="bg-white/20 px-2 py-0.5 rounded text-[11px] uppercase tracking-wide">${d.code}</span>
+            <span>${d.name}</span>
+          </div>
+          ${d.method ? `<div class="dang-method"><strong>Phương pháp:</strong> ${d.method}</div>` : ''}
+          <div>
+            ${(d.examples || []).map(ex => `
+              <div class="example-item">
+                <div class="font-bold grade-accent-text mb-0.5">${ex.title}</div>
+                <div class="text-slate-900">${ex.q}</div>
+                ${isTeacher
+                  ? `<div class="mt-2 p-2.5 bg-amber-50 border border-amber-200 rounded text-[12.5px] text-slate-800"><strong class="text-amber-800">Lời giải:</strong> ${ex.sol}</div>`
+                  : (writeLines ? `<div class="text-[11px] italic text-slate-400 mt-1.5">Bài giải:</div><div class="write-lines"></div>` : '')
+                }
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('') || `<p class="text-xs italic text-slate-400">Chưa cập nhật dạng toán và ví dụ.</p>`;
+
+      // 3. Exercises
+      const ex = lessonData.exercises || { mcq: [], tf: [], sa: [] };
+      const mcqHtml = (ex.mcq || []).map((q, idx) => `
+        <div class="question-item">
+          <div class="text-slate-900"><strong class="grade-accent-text">Câu ${idx + 1}.</strong> <span class="text-[10.5px] text-slate-500 font-semibold">[${q.level}]</span> ${q.stem}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 mt-1.5 pl-3">
+            ${(q.options || []).map((opt, oi) => {
+              const letter = ['A', 'B', 'C', 'D'][oi];
+              const isCorrect = isTeacher && q.ans && q.ans.trim().toUpperCase().startsWith(letter);
+              return `<div class="${isCorrect ? 'font-bold text-emerald-700 bg-emerald-50 rounded px-1.5 py-0.5 -mx-1.5' : 'text-slate-800'}">${opt}</div>`;
+            }).join('')}
+          </div>
+          ${isTeacher ? `<div class="mt-1.5 text-[12px] text-emerald-800 bg-emerald-50/70 px-2 py-1 rounded"><strong>Đáp án: ${q.ans}</strong>${q.sol ? ` — ${q.sol}` : ''}</div>` : ''}
+        </div>
+      `).join('');
+
+      const tfHtml = (ex.tf || []).map((q, idx) => `
+        <div class="question-item">
+          <div class="text-slate-900"><strong class="grade-accent-text">Câu ${idx + 1}.</strong> <span class="text-[10.5px] text-slate-500 font-semibold">[${q.level}]</span> ${q.stem}</div>
+          <div class="mt-1.5 space-y-1 pl-3">
+            ${(q.items || []).map(it => `<div class="text-slate-800">${it}</div>`).join('')}
+          </div>
+          ${isTeacher ? `<div class="mt-1.5 text-[12px] text-emerald-800 bg-emerald-50/70 px-2 py-1 rounded"><strong>Đáp án (a, b, c, d): ${q.ans}</strong>${q.sol ? ` — ${q.sol}` : ''}</div>` : `<div class="mt-1.5 text-[11px] text-slate-500 pl-3 flex gap-4"><span>a) Đ ☐ / S ☐</span><span>b) Đ ☐ / S ☐</span><span>c) Đ ☐ / S ☐</span><span>d) Đ ☐ / S ☐</span></div>`}
+        </div>
+      `).join('');
+
+      const saHtml = (ex.sa || []).map((q, idx) => `
+        <div class="question-item">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="flex-1 min-w-[200px] text-slate-900"><strong class="grade-accent-text">Câu ${idx + 1}.</strong> <span class="text-[10.5px] text-slate-500 font-semibold">[${q.level}]</span> ${q.stem}</div>
+            ${isTeacher
+              ? `<span class="short-answer-box border-emerald-600 bg-emerald-50 text-emerald-800 font-bold">ĐS: ${q.ans}</span>`
+              : `<span class="short-answer-box">Đáp số:</span>`
+            }
+          </div>
+          ${isTeacher && q.sol ? `<div class="mt-1.5 text-[12px] text-emerald-800 bg-emerald-50/70 px-2 py-1 rounded"><strong>Hướng dẫn:</strong> ${q.sol}</div>` : (writeLines ? `<div class="write-lines" style="height:44px"></div>` : '')}
+        </div>
+      `).join('');
+
+      return `
+        <article class="a4-paper ${compactCls}">
+          <!-- Running Header -->
+          <div class="border-b-2 grade-accent-border pb-3 mb-4 flex items-start justify-between gap-4">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider grade-accent-text">Toán ${tocItem.grade} · Tập ${tocItem.tap} · ${tocItem.chapter}</div>
+              <h1 class="text-xl font-extrabold text-slate-900 mt-0.5">${tocItem.name}</h1>
+            </div>
+            <div class="text-right text-[10.5px] text-slate-500 shrink-0">
+              <div class="font-bold text-slate-800">${state.cfg.author}</div>
+              <div>${state.cfg.org}</div>
+              <div class="font-semibold ${isTeacher ? 'text-amber-700' : 'text-teal-700'}">${isTeacher ? '★ BẢN GIÁO VIÊN' : 'BẢN HỌC SINH'}</div>
+            </div>
+          </div>
+
+          ${!isTeacher ? `
+            <div class="mb-4 px-3 py-2 border border-slate-300 rounded bg-slate-50/70 text-[12px] flex flex-wrap justify-between gap-2">
+              <span><strong>Họ và tên:</strong> .....................................................</span>
+              <span><strong>Lớp:</strong> ..............</span>
+              <span><strong>Ngày:</strong> ...../...../202...</span>
+            </div>
+          ` : ''}
+
+          <!-- Section I -->
+          <div class="workbook-section-title">
+            <span class="w-6 h-6 rounded grade-accent-bg text-white flex items-center justify-center text-xs shrink-0">I</span>
+            <span>Kiến thức trọng tâm</span>
+          </div>
+          ${theoryHtml}
+
+          <!-- Section II -->
+          <div class="workbook-section-title">
+            <span class="w-6 h-6 rounded grade-accent-bg text-white flex items-center justify-center text-xs shrink-0">II</span>
+            <span>Phân dạng bài tập &amp; ví dụ minh họa</span>
+          </div>
+          ${typesHtml}
+
+          <!-- Section III -->
+          <div class="workbook-section-title">
+            <span class="w-6 h-6 rounded grade-accent-bg text-white flex items-center justify-center text-xs shrink-0">III</span>
+            <span>Bài tập vận dụng</span>
+          </div>
+
+          ${mcqHtml ? `
+            <div class="mb-4">
+              <div class="font-bold text-[13px] text-slate-900 bg-slate-100 px-3 py-1 rounded border-l-4 grade-accent-border mb-1">
+                Phần 1. Trắc nghiệm nhiều phương án lựa chọn (${ex.mcq.length} câu)
+              </div>
+              ${mcqHtml}
+              ${state.showQR ? buildQRStrip(tocItem.id + '-MCQ', 'Quét mã QR xem nhanh đáp số Phần 1 (Trắc nghiệm)', `DAP AN ${tocItem.id} - PHAN 1 (TN): ` + ex.mcq.map((q, i) => `${i+1}.${(q.ans||'').trim()}`).join(' ')) : ''}
+            </div>
+          ` : ''}
+
+          ${tfHtml ? `
+            <div class="mb-4">
+              <div class="font-bold text-[13px] text-slate-900 bg-slate-100 px-3 py-1 rounded border-l-4 grade-accent-border mb-1">
+                Phần 2. Trắc nghiệm Đúng / Sai (${ex.tf.length} câu)
+              </div>
+              ${tfHtml}
+              ${state.showQR ? buildQRStrip(tocItem.id + '-TF', 'Quét mã QR xem nhanh đáp số Phần 2 (Đúng / Sai)', `DAP AN ${tocItem.id} - PHAN 2 (DS): ` + ex.tf.map((q, i) => `C${i+1}:${toAsciiKey(q.ans||'')}`).join(' | ')) : ''}
+            </div>
+          ` : ''}
+
+          ${saHtml ? `
+            <div class="mb-4">
+              <div class="font-bold text-[13px] text-slate-900 bg-slate-100 px-3 py-1 rounded border-l-4 grade-accent-border mb-1">
+                Phần 3. Câu hỏi trả lời ngắn (${ex.sa.length} câu)
+              </div>
+              ${saHtml}
+              ${state.showQR ? buildQRStrip(tocItem.id + '-SA', 'Quét mã QR xem nhanh đáp số Phần 3 (Trả lời ngắn)', `DAP AN ${tocItem.id} - PHAN 3 (TLN): ` + ex.sa.map((q, i) => `C${i+1}=${toAsciiKey(q.ans||'')}`).join(' ; ')) : ''}
+            </div>
+          ` : ''}
+
+          <!-- Footer -->
+          <div class="mt-6 pt-2 border-t border-slate-200 flex items-center justify-between text-[10.5px] text-slate-400">
+            <span>${state.cfg.title} · ${state.cfg.year}</span>
+            <span>Biên soạn: ${state.cfg.author}</span>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderLesson() {
+      const tocItem = TOC_DATA.find(x => x.id === state.selectedId) || TOC_DATA[0];
+      const lessonData = state.lessons[tocItem.id];
+      const area = document.getElementById('workbook-render-area');
+
+      document.getElementById('lesson-badge').textContent = `Toán ${tocItem.grade} · Tập ${tocItem.tap}`;
+      const pill = document.getElementById('lesson-status-pill');
+      if (lessonData) {
+        pill.textContent = 'Đã có nội dung';
+        pill.className = 'font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded';
+      } else {
+        pill.textContent = 'Chưa soạn nội dung';
+        pill.className = 'font-semibold text-slate-600 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded';
+      }
+
+      area.innerHTML = buildLessonHTML(tocItem, lessonData, state.mode, state.compact, state.writeLines);
+      renderMathIn(area);
+      hydrateQRCodes(area);
+
+      const initBtn = area.querySelector('.btn-init-lesson');
+      if (initBtn) {
+        initBtn.addEventListener('click', () => {
+          state.lessons[tocItem.id] = { theory: [], types: [], exercises: { mcq: [], tf: [], sa: [] } };
+          saveState();
+          renderTOC();
+          renderLesson();
+          openEditorModal();
+          showToast('Đã khởi tạo khung bài học. Hãy thêm nội dung!');
+        });
+      }
+    }
+
+    function renderFullGradeForPrint(mode) {
+      const gradeItems = TOC_DATA.filter(x => x.grade === state.grade && state.lessons[x.id]);
+      const area = document.getElementById('workbook-render-area');
+      const cover = `
+        <article class="a4-paper">
+          <div class="book-cover">
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-[0.2em] grade-accent-text mb-3">${state.cfg.org}</div>
+              <div class="w-16 h-1 grade-accent-bg mx-auto mb-6"></div>
+            </div>
+            <div>
+              <div class="text-sm font-bold uppercase tracking-widest text-slate-600 mb-2">BỘ SÁCH KẾT NỐI TRI THỨC VỚI CUỘC SỐNG</div>
+              <h1 class="text-4xl font-extrabold text-slate-900 leading-tight mb-4">${state.cfg.title}</h1>
+              <div class="inline-block px-6 py-2 rounded-full grade-accent-bg text-white text-xl font-extrabold">
+                MÔN TOÁN ${state.grade}
+              </div>
+              <div class="mt-4 text-sm font-semibold text-slate-600">
+                ${mode === 'teacher' ? '★ ẤN BẢN GIÁO VIÊN (CÓ LỜI GIẢI & ĐÁP ÁN)' : 'ẤN BẢN HỌC SINH (TỰ LUYỆN & GHI CHÉP)'}
+              </div>
+            </div>
+            <div class="text-sm text-slate-700 space-y-1">
+              <div class="font-bold">Biên soạn: ${state.cfg.author}</div>
+              <div class="text-slate-500">Năm học ${state.cfg.year}</div>
+            </div>
+          </div>
+        </article>
+        <article class="a4-paper">
+          <div class="workbook-section-title"><span>MỤC LỤC SÁCH BÀI TẬP TOÁN ${state.grade}</span></div>
+          <div class="space-y-2 mt-4">
+            ${gradeItems.map((it, i) => `
+              <div class="flex items-baseline justify-between border-b border-dotted border-slate-300 pb-1.5 text-sm">
+                <span><strong>${i + 1}. ${it.name}</strong> <span class="text-xs text-slate-500">(${it.chapter})</span></span>
+                <span class="text-xs font-semibold grade-accent-text">Tập ${it.tap}</span>
+              </div>
+            `).join('')}
+          </div>
+        </article>
+      `;
+      area.innerHTML = cover + gradeItems.map(it => buildLessonHTML(it, state.lessons[it.id], mode, state.compact, state.writeLines)).join('');
+      renderMathIn(area);
+      hydrateQRCodes(area);
+    }
+
+    // =========================================================================
+    // 5. CSV / JSON / GOOGLE SHEET SYNC
+    // =========================================================================
+    function csvEscape(v) {
+      const s = String(v ?? '').replace(/\r?\n/g, ' ');
+      return `"${s.replace(/"/g, '""')}"`;
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCSV(tableName) {
+      let headers = [];
+      let rows = [];
+      if (tableName === 'MUCLUC') {
+        headers = ['id_bai', 'khoi', 'tap', 'chuong', 'ten_bai', 'trang_thai', 'cap_nhat'];
+        const now = new Date().toISOString();
+        rows = TOC_DATA.map(t => [t.id, t.grade, t.tap, t.chapter, t.name, state.lessons[t.id] ? 'Đã soạn' : 'Chưa soạn', now]);
+      } else if (tableName === 'LYTHUYET') {
+        headers = ['id_bai', 'thu_tu', 'tieu_de', 'noi_dung', 'ghi_chu'];
+        Object.entries(state.lessons).forEach(([id, L]) => {
+          (L.theory || []).forEach((t, i) => rows.push([id, i + 1, t.title, t.body, t.note || '']));
+        });
+      } else if (tableName === 'DANG_VIDU') {
+        headers = ['id_bai', 'ma_dang', 'ten_dang', 'phuong_phap', 'tieu_de_vd', 'de_bai', 'loi_giai'];
+        Object.entries(state.lessons).forEach(([id, L]) => {
+          (L.types || []).forEach(d => {
+            (d.examples || []).forEach(ex => rows.push([id, d.code, d.name, d.method || '', ex.title, ex.q, ex.sol]));
+          });
+        });
+      } else if (tableName === 'BAITAP_VD') {
+        headers = ['id_bai', 'loai', 'cau_so', 'muc_do', 'de_bai', 'a', 'b', 'c', 'd', 'dap_an', 'loi_giai'];
+        Object.entries(state.lessons).forEach(([id, L]) => {
+          const ex = L.exercises || {};
+          (ex.mcq || []).forEach((q, i) => rows.push([id, 'MCQ', i + 1, q.level, q.stem, q.options?.[0] || '', q.options?.[1] || '', q.options?.[2] || '', q.options?.[3] || '', q.ans, q.sol || '']));
+          (ex.tf || []).forEach((q, i) => rows.push([id, 'TF', i + 1, q.level, q.stem, q.items?.[0] || '', q.items?.[1] || '', q.items?.[2] || '', q.items?.[3] || '', q.ans, q.sol || '']));
+          (ex.sa || []).forEach((q, i) => rows.push([id, 'SA', i + 1, q.level, q.stem, '', '', '', '', q.ans, q.sol || '']));
+        });
+      }
+      const csv = '\uFEFF' + [headers.map(csvEscape).join(','), ...rows.map(r => r.map(csvEscape).join(','))].join('\n');
+      downloadFile(`${tableName}_ToanKNTT.csv`, csv, 'text/csv;charset=utf-8;');
+      showToast(`Đã tải xuống ${tableName}_ToanKNTT.csv`);
+    }
+
+    function logGas(msg) {
+      const el = document.getElementById('gas-log');
+      const time = new Date().toLocaleTimeString('vi-VN');
+      el.textContent = `[${time}] ${msg}\n` + el.textContent;
+    }
+
+    async function pullFromSheet() {
+      const url = (document.getElementById('input-gas-url').value || state.cfg.gasUrl || '').trim();
+      if (!url) { showToast('Vui lòng nhập URL Web App trước!'); return; }
+      logGas('Đang tải dữ liệu từ Google Sheet...');
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Phản hồi không hợp lệ');
+        if (data.lessons && Object.keys(data.lessons).length > 0) {
+          state.lessons = { ...state.lessons, ...data.lessons };
+          saveState();
+          renderTOC();
+          renderLesson();
+          document.getElementById('sync-status-badge').textContent = '☁ Đã đồng bộ Google Sheet';
+          logGas(`Thành công! Đã nạp ${data.count} bài học từ Google Sheet.`);
+          showToast('Đã đồng bộ từ Google Sheet!');
+        } else {
+          logGas('Sheet chưa có dòng dữ liệu nào. Hãy bấm "Đẩy dữ liệu lên Sheet" để khởi tạo.');
+        }
+      } catch (err) {
+        logGas('Lỗi kết nối: ' + err.message + '. Kiểm tra quyền triển khai Web App (Bất kỳ ai).');
+        showToast('Không thể kết nối Google Sheet');
+      }
+    }
+
+    async function pushToSheet() {
+      const url = document.getElementById('input-gas-url').value.trim();
+      if (!url) { showToast('Vui lòng nhập URL Web App trước!'); return; }
+      logGas('Đang đẩy toàn bộ mục lục & bài học lên Google Sheet...');
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ toc: TOC_DATA, lessons: state.lessons })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Lỗi ghi Sheet');
+        document.getElementById('sync-status-badge').textContent = '☁ Đã lưu lên Google Sheet';
+        logGas(`Hoàn tất! MUCLUC: ${data.saved.mucluc} | LYTHUYET: ${data.saved.lythuyet} | DANG_VIDU: ${data.saved.dang_vidu} | BAITAP: ${data.saved.baitap}`);
+        showToast('Đã đẩy dữ liệu lên Google Sheet!');
+      } catch (err) {
+        logGas('Lỗi đẩy dữ liệu: ' + err.message);
+        showToast('Không thể đẩy lên Google Sheet');
+      }
+    }
+
+    // =========================================================================
+    // 6. MODALS & EVENTS
+    // =========================================================================
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebar-backdrop').classList.add('hidden');
+    }
+
+    function openEditorModal() {
+      const tocItem = TOC_DATA.find(x => x.id === state.selectedId);
+      document.getElementById('editor-lesson-name').textContent = `Toán ${tocItem.grade} · ${tocItem.name}`;
+      openModal('modal-editor');
+    }
+
+    function initEvents() {
+      document.getElementById('gas-code-block').textContent = GAS_CODE_TEMPLATE;
+
+      // Mobile sidebar
+      document.getElementById('btn-toggle-sidebar').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.remove('-translate-x-full');
+        document.getElementById('sidebar-backdrop').classList.remove('hidden');
+      });
+      document.getElementById('sidebar-backdrop').addEventListener('click', closeMobileSidebar);
+
+      // Grade switch
+      document.querySelectorAll('.grade-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.grade = Number(btn.dataset.grade);
+          const firstReady = TOC_DATA.find(x => x.grade === state.grade && state.lessons[x.id]);
+          const firstAny = TOC_DATA.find(x => x.grade === state.grade);
+          state.selectedId = (firstReady || firstAny).id;
+          saveState();
+          applyGradeTheme();
+          renderTOC();
+          renderLesson();
+        });
+      });
+
+      // Mode toggle
+      document.getElementById('btn-mode-toggle').addEventListener('click', () => {
+        state.mode = state.mode === 'teacher' ? 'student' : 'teacher';
+        applyGradeTheme();
+        renderLesson();
+      });
+
+      // Compact & write lines
+      document.getElementById('chk-compact').addEventListener('change', e => {
+        state.compact = e.target.checked;
+        renderLesson();
+      });
+      document.getElementById('chk-write-lines').addEventListener('change', e => {
+        state.writeLines = e.target.checked;
+        renderLesson();
+      });
+      document.getElementById('chk-show-qr').addEventListener('change', e => {
+        state.showQR = e.target.checked;
+        saveState();
+        renderLesson();
+      });
+      document.querySelectorAll('.color-swatch').forEach(sw => {
+        sw.addEventListener('click', () => {
+          state.customColor = sw.dataset.color;
+          saveState();
+          applyGradeTheme();
+          showToast('Đã đổi màu sắc đề mục!');
+        });
+      });
+      document.getElementById('input-custom-color').addEventListener('input', e => {
+        state.customColor = e.target.value;
+        saveState();
+        applyGradeTheme();
+      });
+
+      // Search & TOC filters
+      document.getElementById('search-lesson').addEventListener('input', e => {
+        state.search = e.target.value;
+        renderTOC();
+      });
+      document.querySelectorAll('.toc-filter').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.tocFilter = btn.dataset.filter;
+          document.querySelectorAll('.toc-filter').forEach(b => {
+            b.className = b === btn
+              ? 'toc-filter flex-1 py-1 rounded font-semibold bg-slate-800 text-white'
+              : 'toc-filter flex-1 py-1 rounded font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200';
+          });
+          renderTOC();
+        });
+      });
+
+      // Modal openers/closers
+      document.getElementById('btn-quick-sync').addEventListener('click', () => {
+        const savedUrl = (state.cfg.gasUrl || '').trim();
+        document.getElementById('input-gas-url').value = savedUrl;
+        if (!savedUrl) {
+          openModal('modal-sheet');
+          showToast('Hãy dán URL Web App Google Sheet vào đây để đồng bộ!');
+          return;
+        }
+        pullFromSheet();
+      });
+      document.getElementById('btn-open-sheet').addEventListener('click', () => {
+        document.getElementById('input-gas-url').value = state.cfg.gasUrl || '';
+        openModal('modal-sheet');
+      });
+      document.getElementById('btn-open-editor').addEventListener('click', openEditorModal);
+      document.getElementById('btn-open-print').addEventListener('click', () => {
+        document.querySelector(`input[name="printMode"][value="${state.mode}"]`).checked = true;
+        openModal('modal-print');
+      });
+      document.getElementById('btn-open-settings').addEventListener('click', () => {
+        document.getElementById('cfg-title').value = state.cfg.title;
+        document.getElementById('cfg-author').value = state.cfg.author;
+        document.getElementById('cfg-org').value = state.cfg.org;
+        document.getElementById('cfg-year').value = state.cfg.year;
+        openModal('modal-settings');
+      });
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.close));
+      });
+
+      // Settings save
+      document.getElementById('btn-save-settings').addEventListener('click', () => {
+        state.cfg.title = document.getElementById('cfg-title').value.trim() || DEFAULT_CFG.title;
+        state.cfg.author = document.getElementById('cfg-author').value.trim() || DEFAULT_CFG.author;
+        state.cfg.org = document.getElementById('cfg-org').value.trim() || DEFAULT_CFG.org;
+        state.cfg.year = document.getElementById('cfg-year').value.trim() || DEFAULT_CFG.year;
+        saveState();
+        closeModal('modal-settings');
+        renderLesson();
+        showToast('Đã cập nhật thông tin bộ sách!');
+      });
+
+      // Print
+      document.getElementById('btn-do-print').addEventListener('click', () => {
+        const scope = document.querySelector('input[name="printScope"]:checked').value;
+        const pMode = document.querySelector('input[name="printMode"]:checked').value;
+        closeModal('modal-print');
+        const oldMode = state.mode;
+        state.mode = pMode;
+        if (scope === 'grade') {
+          renderFullGradeForPrint(pMode);
+        } else {
+          renderLesson();
+        }
+        setTimeout(() => {
+          window.print();
+          state.mode = oldMode;
+          applyGradeTheme();
+          renderLesson();
+        }, 250);
+      });
+
+      // Sheet modal tabs
+      document.querySelectorAll('.sheet-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.sheetTab;
+          document.querySelectorAll('.sheet-tab-btn').forEach(b => {
+            b.className = b === btn
+              ? 'sheet-tab-btn px-3 py-2.5 border-b-2 border-emerald-600 text-emerald-700'
+              : 'sheet-tab-btn px-3 py-2.5 border-b-2 border-transparent text-slate-600';
+          });
+          document.querySelectorAll('.sheet-panel').forEach(p => p.classList.add('hidden'));
+          document.getElementById('sheet-panel-' + t).classList.remove('hidden');
+        });
+      });
+
+      // Sheet actions
+      document.getElementById('btn-save-gas').addEventListener('click', () => {
+        state.cfg.gasUrl = document.getElementById('input-gas-url').value.trim();
+        saveState();
+        showToast('Đã lưu URL Web App!');
+      });
+      document.getElementById('btn-pull-sheet').addEventListener('click', pullFromSheet);
+      document.getElementById('btn-push-sheet').addEventListener('click', pushToSheet);
+      document.getElementById('btn-copy-gas').addEventListener('click', () => {
+        const txt = GAS_CODE_TEMPLATE;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => showToast('Đã sao chép Code.gs!')).catch(() => fallbackCopy(txt));
+        } else {
+          fallbackCopy(txt);
+        }
+      });
+
+      function fallbackCopy(txt) {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('Đã sao chép Code.gs!');
+      }
+
+      document.querySelectorAll('.btn-export-csv').forEach(btn => {
+        btn.addEventListener('click', () => exportCSV(btn.dataset.csv));
+      });
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        downloadFile('KhoSachBaiTap_ToanKNTT.json', JSON.stringify({ cfg: state.cfg, lessons: state.lessons }, null, 2), 'application/json');
+        showToast('Đã tải bản sao lưu JSON!');
+      });
+      document.getElementById('input-import-json').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (parsed.lessons) {
+              state.lessons = parsed.lessons;
+              if (parsed.cfg) state.cfg = { ...state.cfg, ...parsed.cfg };
+              saveState();
+              renderTOC();
+              renderLesson();
+              showToast('Đã nhập dữ liệu JSON thành công!');
+            }
+          } catch (err) {
+            showToast('File JSON không hợp lệ!');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+      document.getElementById('btn-reset-demo').addEventListener('click', () => {
+        state.lessons = JSON.parse(JSON.stringify(DEFAULT_LESSONS));
+        saveState();
+        renderTOC();
+        renderLesson();
+        showToast('Đã khôi phục dữ liệu mẫu ban đầu!');
+      });
+
+      // Editor tabs
+      document.querySelectorAll('.ed-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.edTab;
+          document.querySelectorAll('.ed-tab-btn').forEach(b => {
+            b.className = b === btn
+              ? 'ed-tab-btn px-3 py-2 border-b-2 border-teal-600 text-teal-700'
+              : 'ed-tab-btn px-3 py-2 border-b-2 border-transparent text-slate-600';
+          });
+          document.querySelectorAll('.ed-panel').forEach(p => p.classList.add('hidden'));
+          document.getElementById('ed-panel-' + t).classList.remove('hidden');
+        });
+      });
+
+      function ensureCurrentLesson() {
+        if (!state.lessons[state.selectedId]) {
+          state.lessons[state.selectedId] = { theory: [], types: [], exercises: { mcq: [], tf: [], sa: [] } };
+        }
+        return state.lessons[state.selectedId];
+      }
+
+      document.getElementById('btn-add-theory').addEventListener('click', () => {
+        const title = document.getElementById('ed-th-title').value.trim();
+        const body = document.getElementById('ed-th-body').value.trim();
+        const note = document.getElementById('ed-th-note').value.trim();
+        if (!title || !body) { showToast('Nhập đủ tiêu đề và nội dung!'); return; }
+        ensureCurrentLesson().theory.push({ title, body: body.replace(/\n/g, '<br/>'), note });
+        saveState();
+        document.getElementById('ed-th-title').value = '';
+        document.getElementById('ed-th-body').value = '';
+        document.getElementById('ed-th-note').value = '';
+        renderTOC();
+        renderLesson();
+        showToast('Đã thêm mục kiến thức trọng tâm!');
+      });
+
+      document.getElementById('btn-add-example').addEventListener('click', () => {
+        const dangName = document.getElementById('ed-ex-dang').value.trim();
+        const title = document.getElementById('ed-ex-title').value.trim() || 'Ví dụ';
+        const method = document.getElementById('ed-ex-method').value.trim();
+        const q = document.getElementById('ed-ex-q').value.trim();
+        const sol = document.getElementById('ed-ex-sol').value.trim();
+        if (!dangName || !q) { showToast('Nhập tên dạng và đề bài ví dụ!'); return; }
+        const L = ensureCurrentLesson();
+        let d = L.types.find(x => x.name.toLowerCase() === dangName.toLowerCase() || `${x.code}: ${x.name}`.toLowerCase() === dangName.toLowerCase());
+        if (!d) {
+          d = { code: `Dạng ${L.types.length + 1}`, name: dangName.replace(/^Dạng\s*\d+\s*:\s*/i, ''), method, examples: [] };
+          L.types.push(d);
+        }
+        d.examples.push({ title, q: q.replace(/\n/g, '<br/>'), sol: sol.replace(/\n/g, '<br/>') });
+        saveState();
+        document.getElementById('ed-ex-title').value = '';
+        document.getElementById('ed-ex-q').value = '';
+        document.getElementById('ed-ex-sol').value = '';
+        renderTOC();
+        renderLesson();
+        showToast('Đã thêm ví dụ vào dạng bài!');
+      });
+
+      document.getElementById('ed-q-type').addEventListener('change', e => {
+        document.getElementById('ed-q-opts-wrap').classList.toggle('hidden', e.target.value === 'SA');
+      });
+
+      document.getElementById('btn-add-exercise').addEventListener('click', () => {
+        const type = document.getElementById('ed-q-type').value;
+        const level = document.getElementById('ed-q-level').value;
+        const stem = document.getElementById('ed-q-stem').value.trim();
+        const a = document.getElementById('ed-q-a').value.trim();
+        const b = document.getElementById('ed-q-b').value.trim();
+        const c = document.getElementById('ed-q-c').value.trim();
+        const d = document.getElementById('ed-q-d').value.trim();
+        const ans = document.getElementById('ed-q-ans').value.trim();
+        const sol = document.getElementById('ed-q-sol').value.trim();
+        if (!stem) { showToast('Nhập đề bài câu hỏi!'); return; }
+        const L = ensureCurrentLesson();
+        if (!L.exercises) L.exercises = { mcq: [], tf: [], sa: [] };
+        if (type === 'MCQ') {
+          L.exercises.mcq.push({ level, stem, options: [`A. ${a}`, `B. ${b}`, `C. ${c}`, `D. ${d}`], ans, sol });
+        } else if (type === 'TF') {
+          L.exercises.tf.push({ level, stem, items: [a, b, c, d].filter(Boolean), ans, sol });
+        } else {
+          L.exercises.sa.push({ level, stem, ans, sol });
+        }
+        saveState();
+        ['ed-q-stem', 'ed-q-a', 'ed-q-b', 'ed-q-c', 'ed-q-d', 'ed-q-ans', 'ed-q-sol'].forEach(id => document.getElementById(id).value = '');
+        renderTOC();
+        renderLesson();
+        showToast('Đã thêm câu hỏi vận dụng!');
+      });
+    }
+
+    // Boot
+    window.addEventListener('load', () => {
+      loadState();
+      if (window.lucide) lucide.createIcons();
+      document.getElementById('chk-show-qr').checked = state.showQR;
+      applyGradeTheme();
+      initEvents();
+      renderTOC();
+      renderLesson();
+      // Re-run KaTeX shortly after fonts/scripts settle
+      setTimeout(() => renderMathIn(document.getElementById('workbook-render-area')), 300);
     });
   </script>
 </body>
