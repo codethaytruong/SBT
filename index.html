@@ -154,6 +154,17 @@
       border-radius: 6px;
       padding: 6px 10px;
       text-align: center;
+      min-width: 0;
+      overflow: hidden;
+      word-break: break-word;
+    }
+    .theory-formula-item.wide-item {
+      grid-column: 1 / -1;
+      text-align: left;
+      padding: 8px 12px;
+    }
+    .theory-formula-item.wide-item .katex {
+      white-space: nowrap;
     }
     .ex-sub-grid {
       display: grid;
@@ -651,7 +662,7 @@
       font-weight: 700;
       color: #334155;
       font-size: 11.5px;
-      shrink: 0;
+      flex-shrink: 0;
       min-width: 18px;
       text-align: right;
     }
@@ -2261,6 +2272,28 @@ function doPost(e) {
       return 'mcq-grid-4';
     }
 
+    function fitTheoryFormulaGrids(container) {
+      if (!container) return;
+      // Promote any overflowing formula card to full width (1 column), then gently scale down if still wider than A4
+      container.querySelectorAll('.theory-formula-item').forEach(item => {
+        const textLen = (item.textContent || '').trim().length;
+        const intCount = item.querySelectorAll('.mop').length;
+        if (item.scrollWidth > item.clientWidth + 2 || (intCount >= 4) || textLen > 95) {
+          item.classList.add('wide-item');
+        }
+      });
+      // After layout update, gently shrink any single .katex still overflowing its full-width container
+      container.querySelectorAll('.theory-formula-item .katex, .dang-theory .katex, .theory-box .katex').forEach(k => {
+        const host = k.closest('.theory-formula-item, .dang-theory, .theory-box');
+        if (!host) return;
+        const avail = host.clientWidth - 24;
+        if (avail > 80 && k.scrollWidth > avail) {
+          const ratio = Math.max(0.68, Math.min(0.96, (avail - 6) / k.scrollWidth));
+          k.style.fontSize = (ratio * 100).toFixed(1) + '%';
+        }
+      });
+    }
+
     function fitMcqGrids(container) {
       if (!container) return;
       container.querySelectorAll('.mcq-grid-4, .mcq-grid-2').forEach(grid => {
@@ -2276,6 +2309,7 @@ function doPost(e) {
           grid.classList.add('mcq-grid-1');
         }
       });
+      fitTheoryFormulaGrids(container);
     }
 
     function renderMathIn(el) {
@@ -2677,7 +2711,10 @@ function doPost(e) {
             ${(q.options || []).map((opt, oi) => {
               const letter = ['A', 'B', 'C', 'D'][oi];
               const isCorrect = isTeacher && q.ans && q.ans.trim().toUpperCase().startsWith(letter);
-              return `<div class="text-[12.5px] leading-snug ${isCorrect ? 'font-bold text-emerald-700 bg-emerald-50 rounded px-1.5 py-0.5 -mx-1.5' : 'text-slate-800'}">${formatRichMath(opt)}</div>`;
+              const optText = String(opt || '').trim();
+              const hasLetter = /^[A-D]\s*[.):]\s*/i.test(optText);
+              const labelHtml = hasLetter ? '' : `<strong class="mr-1">${letter}.</strong>`;
+              return `<div class="text-[12.5px] leading-snug ${isCorrect ? 'font-bold text-emerald-700 bg-emerald-50 rounded px-1.5 py-0.5 -mx-1.5' : 'text-slate-800'}">${labelHtml}${formatRichMath(optText)}</div>`;
             }).join('')}
           </div>
           ${isTeacher ? `<div class="mt-1.5 text-[12px] text-emerald-800 bg-emerald-50/70 px-2 py-1 rounded"><strong>Đáp án: ${formatRichMath(q.ans)}</strong>${q.sol ? ` — ${formatRichMath(q.sol)}` : ''}</div>` : ''}
