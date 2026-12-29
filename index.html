@@ -370,7 +370,21 @@
     /* Print Styles */
     @page {
       size: A4 portrait;
-      margin: 13mm 12mm 15mm 12mm;
+      margin: 11mm 11mm 14mm 11mm;
+      @bottom-left {
+        content: "Vui Làm Toán";
+        font-family: 'Be Vietnam Pro', Arial, sans-serif;
+        font-size: 8.5pt;
+        font-weight: 600;
+        color: #94a3b8;
+      }
+      @bottom-right {
+        content: "Trang " counter(page) " / " counter(pages);
+        font-family: 'Be Vietnam Pro', Arial, sans-serif;
+        font-size: 8.5pt;
+        font-weight: 700;
+        color: #475569;
+      }
     }
     @media print {
       html, body {
@@ -403,7 +417,59 @@
         page-break-after: auto;
         break-after: auto;
       }
-      .dang-card { border-color: #94a3b8 !important; }
+      .workbook-section-title {
+        margin: 12px 0 8px 0 !important;
+        break-after: avoid !important;
+        page-break-after: avoid !important;
+      }
+      .dang-card {
+        overflow: visible !important;
+        border-color: #94a3b8 !important;
+        border-radius: 6px !important;
+        margin-bottom: 10px !important;
+        break-inside: auto !important;
+        page-break-inside: auto !important;
+      }
+      .dang-header {
+        padding: 5px 11px !important;
+        border-radius: 4px 4px 0 0 !important;
+        break-after: avoid !important;
+        page-break-after: avoid !important;
+      }
+      .dang-method {
+        padding: 6px 11px !important;
+        break-after: avoid !important;
+        page-break-after: avoid !important;
+      }
+      .dang-theory {
+        padding: 7px 11px !important;
+        break-inside: auto !important;
+        page-break-inside: auto !important;
+      }
+      .theory-box {
+        padding: 7px 11px !important;
+        margin-bottom: 8px !important;
+        break-inside: auto !important;
+        page-break-inside: auto !important;
+      }
+      .theory-table tr {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      .example-item {
+        padding: 6px 11px !important;
+        break-inside: auto !important;
+        page-break-inside: auto !important;
+      }
+      .example-item > div:first-child {
+        break-after: avoid !important;
+        page-break-after: avoid !important;
+      }
+      .question-item {
+        padding: 6px 8px !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
       .katex-display { overflow: visible !important; }
     }
     .tf-row {
