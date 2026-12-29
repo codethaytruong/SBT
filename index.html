@@ -311,7 +311,7 @@
         </button>
         <button id="btn-quick-sync" class="px-2.5 py-1.5 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-semibold flex items-center gap-1.5 transition" title="Đồng bộ dữ liệu từ Google Sheet về HTML">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Đồng bộ Sheet</span>
+          <span class="hidden sm:inline">Đồng bộ 2 chiều</span>
         </button>
         <button id="btn-open-sheet" class="px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold flex items-center gap-1.5 transition" title="Cấu hình Kho Google Sheet & Sao lưu">
           <i data-lucide="database" class="w-3.5 h-3.5"></i>
@@ -409,7 +409,7 @@
       <!-- Tabs -->
       <div class="flex border-b border-slate-200 px-4 bg-slate-50 text-xs font-semibold gap-1">
         <button data-sheet-tab="connect" class="sheet-tab-btn px-3 py-2.5 border-b-2 border-emerald-600 text-emerald-700">1. Kết nối &amp; Đồng bộ</button>
-        <button data-sheet-tab="schema" class="sheet-tab-btn px-3 py-2.5 border-b-2 border-transparent text-slate-600">2. Cấu trúc 4 tab Sheet</button>
+        <button data-sheet-tab="schema" class="sheet-tab-btn px-3 py-2.5 border-b-2 border-transparent text-slate-600">2. Cấu trúc 3 tab Sheet</button>
         <button data-sheet-tab="script" class="sheet-tab-btn px-3 py-2.5 border-b-2 border-transparent text-slate-600">3. Mã Code.gs (Apps Script)</button>
         <button data-sheet-tab="backup" class="sheet-tab-btn px-3 py-2.5 border-b-2 border-transparent text-slate-600">4. Xuất/Nhập CSV &amp; JSON</button>
       </div>
@@ -433,6 +433,9 @@
             </button>
             <button id="btn-push-sheet" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold flex items-center gap-1.5">
               <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i> Đẩy dữ liệu lên Sheet
+            </button>
+            <button id="btn-two-way-sync" class="px-3.5 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white font-semibold flex items-center gap-1.5">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Đồng bộ 2 chiều ngay
             </button>
           </div>
           <div id="gas-log" class="bg-slate-900 text-emerald-300 font-mono text-[11px] p-3 rounded-lg min-h-[70px] whitespace-pre-wrap">Sẵn sàng. Chưa có thao tác đồng bộ nào.</div>
@@ -1183,14 +1186,15 @@
     };
 
     const GAS_CODE_TEMPLATE = `/**
- * KHO GOOGLE SHEET: NganHang_BaiTap_OnTap (Khoi10, Khoi11, Khoi12 — 14 cột A–N)
+ * KHO GOOGLE SHEET 2 CHIỀU: NganHang_BaiTap_OnTap (Khoi10, Khoi11, Khoi12 — 14 cột A–N)
  * Hướng dẫn:
  * 1. Mở NganHang_BaiTap_OnTap → Tiện ích mở rộng → Apps Script
- * 2. Dán mã này vào Code.gs → Lưu
- * 3. Triển khai → Tùy chọn triển khai mới → Ứng dụng web
+ * 2. Dán toàn bộ mã này vào Code.gs → nhấn Lưu
+ * 3. Triển khai → Quản lý tùy chọn triển khai → biểu tượng cây bút (Chỉnh sửa)
+ *    - Phiên bản: Phiên bản mới
  *    - Thực thi với tư cách: Tôi
  *    - Ai có quyền truy cập: Bất kỳ ai
- * 4. Sao chép URL Web App dán vào ô "URL Google Apps Script Web App" trong nút "Kho Sheet"
+ *    → Nhấn Triển khai
  */
 
 const TABS = ['Khoi10', 'Khoi11', 'Khoi12'];
@@ -1202,77 +1206,159 @@ function jsonOut(obj) {
 }
 
 function parseLessonKey(idStr, khoi, baiStr) {
-  const m = /^(\d+)b(\d+)_/i.exec(String(idStr || '').trim());
-  if (m) return 'T' + m[1] + '-B' + String(m[2]).padStart(2, '0');
-  const mb = /Bài\s*(\d+)/i.exec(String(baiStr || ''));
-  if (khoi && mb) return 'T' + khoi + '-B' + String(mb[1]).padStart(2, '0');
+  var m = /^(\d+)b(\d+)_/i.exec(String(idStr || '').trim());
+  if (m) return 'T' + m[1] + '-B' + ('0' + m[2]).slice(-2);
+  var mb = /Bài\s*(\d+)/i.exec(String(baiStr || ''));
+  if (khoi && mb) return 'T' + khoi + '-B' + ('0' + mb[1]).slice(-2);
   return null;
+}
+
+function ensureSheet(ss, tabName) {
+  var sh = ss.getSheetByName(tabName);
+  if (!sh) sh = ss.insertSheet(tabName);
+  if (sh.getLastRow() === 0) {
+    sh.appendRow(HEADERS);
+    sh.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
+  return sh;
 }
 
 function doGet(e) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const lessons = {};
-    let totalRows = 0;
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var lessons = {};
+    var totalRows = 0;
 
-    const ensure = (key) => {
+    function ensure(key) {
       if (!lessons[key]) lessons[key] = { theory: [], types: [], exercises: { mcq: [], tf: [], sa: [] } };
       return lessons[key];
-    };
+    }
 
-    TABS.forEach(tabName => {
-      const sh = ss.getSheetByName(tabName);
+    TABS.forEach(function(tabName) {
+      var sh = ss.getSheetByName(tabName);
       if (!sh || sh.getLastRow() < 2) return;
-      const data = sh.getDataRange().getValues();
-      const hdr = data[0].map(String);
-      const col = (name) => hdr.indexOf(name);
+      var data = sh.getDataRange().getValues();
+      var hdr = data[0].map(String);
+      function col(name) { return hdr.indexOf(name); }
 
-      data.slice(1).forEach(r => {
-        const id = String(r[col('ID')] || '').trim();
+      data.slice(1).forEach(function(r) {
+        var id = String(r[col('ID')] || '').trim();
         if (!id) return;
-        const hienthi = String(r[col('HienThi')] ?? '1').trim();
+        var rawHT = r[col('HienThi')];
+        var hienthi = (rawHT === undefined || rawHT === null || rawHT === '') ? '1' : String(rawHT).trim();
         if (hienthi === '0') return;
 
         totalRows++;
-        const khoi = String(r[col('Khoi')] || tabName.replace('Khoi', '')).trim();
-        const bai = String(r[col('Bai')] || '');
-        const dang = String(r[col('Dang')] || 'Chung').trim();
-        const loai = String(r[col('Loai')] || '').trim().toLowerCase();
-        const mucdo = String(r[col('MucDo')] || 'Thông hiểu').trim();
-        const cauhoi = String(r[col('CauHoi')] || '').trim();
-        const dapan = String(r[col('DapAn')] || '').trim();
-        const dapandung = String(r[col('DapAnDung')] || '').trim();
-        const loigiai = String(r[col('LoiGiai')] || '').trim();
-        const hinhanh = String(r[col('HinhAnh')] || '').trim();
+        var khoi = String(r[col('Khoi')] || tabName.replace('Khoi', '')).trim();
+        var bai = String(r[col('Bai')] || '');
+        var dang = String(r[col('Dang')] || 'Chung').trim();
+        var loai = String(r[col('Loai')] || '').trim().toLowerCase();
+        var mucdo = String(r[col('MucDo')] || 'Thông hiểu').trim();
+        var cauhoi = String(r[col('CauHoi')] || '').trim();
+        var dapan = String(r[col('DapAn')] || '').trim();
+        var dapandung = String(r[col('DapAnDung')] || '').trim();
+        var loigiai = String(r[col('LoiGiai')] || '').trim();
+        var hinhanh = String(r[col('HinhAnh')] || '').trim();
 
-        const key = parseLessonKey(id, khoi, bai);
+        var key = parseLessonKey(id, khoi, bai);
         if (!key) return;
-        const L = ensure(key);
+        var L = ensure(key);
 
         if (loai === 'kienthuc') {
-          L.theory.push({ id, title: dang || id, body: cauhoi, note: loigiai, img: hinhanh });
+          L.theory.push({ id: id, title: dang || id, body: cauhoi, note: loigiai, img: hinhanh });
         } else if (loai === 'vidu') {
-          let d = L.types.find(x => x.name === dang);
+          var d = L.types.find(function(x) { return x.name === dang; });
           if (!d) {
-            const parts = dang.split('.');
-            const code = parts.length > 1 && /^Dạng/i.test(parts[0]) ? parts[0].trim() : 'Dạng ' + (L.types.length + 1);
-            d = { code, name: dang.replace(/^Dạng\s*\d+\s*[\.:]\s*/i, '').trim() || dang, method: '', examples: [] };
+            var parts = dang.split('.');
+            var code = (parts.length > 1 && /^Dạng/i.test(parts[0])) ? parts[0].trim() : 'Dạng ' + (L.types.length + 1);
+            d = { code: code, name: dang.replace(/^Dạng\s*\d+\s*[\.:]\s*/i, '').trim() || dang, method: '', examples: [] };
             L.types.push(d);
           }
-          d.examples.push({ id, title: id + ' (' + mucdo + ')', q: cauhoi, sol: loigiai || dapandung, img: hinhanh });
+          d.examples.push({ id: id, title: id + ' (' + mucdo + ')', q: cauhoi, sol: loigiai || dapandung, img: hinhanh });
         } else if (loai === 'tracnghiem') {
-          const opts = dapan ? dapan.split(/\s*\|\s*/) : [];
-          L.exercises.mcq.push({ id, level: mucdo, stem: cauhoi, options: opts, ans: dapandung, sol: loigiai, img: hinhanh });
+          var opts = dapan ? dapan.split(/\s*\|\s*/) : [];
+          L.exercises.mcq.push({ id: id, level: mucdo, stem: cauhoi, options: opts, ans: dapandung, sol: loigiai, img: hinhanh });
         } else if (loai === 'dungsai') {
-          const items = dapan ? dapan.split(/\s*\|\s*/) : [];
-          L.exercises.tf.push({ id, level: mucdo, stem: cauhoi, items, ans: dapandung, sol: loigiai, img: hinhanh });
+          var items = dapan ? dapan.split(/\s*\|\s*/) : [];
+          L.exercises.tf.push({ id: id, level: mucdo, stem: cauhoi, items: items, ans: dapandung, sol: loigiai, img: hinhanh });
         } else if (loai === 'traloingan') {
-          L.exercises.sa.push({ id, level: mucdo, stem: cauhoi, ans: dapandung, sol: loigiai, img: hinhanh });
+          L.exercises.sa.push({ id: id, level: mucdo, stem: cauhoi, ans: dapandung, sol: loigiai, img: hinhanh });
         }
       });
     });
 
-    return jsonOut({ ok: true, count: Object.keys(lessons).length, totalRows, lessons });
+    return jsonOut({ ok: true, count: Object.keys(lessons).length, totalRows: totalRows, lessons: lessons });
+  } catch (err) {
+    return jsonOut({ ok: false, error: err.message });
+  }
+}
+
+function doPost(e) {
+  try {
+    var payload = JSON.parse(e.postData.contents);
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var toc = payload.toc || [];
+    var lessons = payload.lessons || {};
+    var tocMap = {};
+    toc.forEach(function(t) { tocMap[t.id] = t; });
+
+    var byTab = { Khoi10: [], Khoi11: [], Khoi12: [] };
+    var savedCount = { Khoi10: 0, Khoi11: 0, Khoi12: 0 };
+
+    Object.keys(lessons).forEach(function(key) {
+      var L = lessons[key];
+      var info = tocMap[key];
+      var m = /^T(\d+)-B(\d+)$/i.exec(key);
+      var grade = info ? String(info.grade) : (m ? m[1] : '12');
+      var lessonNum = m ? Number(m[2]) : 1;
+      var tabName = 'Khoi' + grade;
+      if (!byTab[tabName]) return;
+      var chuong = info ? info.chapter : '';
+      var bai = info ? info.name : ('Bài ' + lessonNum);
+      var prefix = grade + 'b' + lessonNum;
+
+      (L.theory || []).forEach(function(t, i) {
+        var id = t.id || (prefix + '_kienthuc_' + ('0' + (i + 1)).slice(-2));
+        byTab[tabName].push([id, grade, chuong, bai, t.title || 'Kiến thức trọng tâm', i + 1, 'kienthuc', 'Cơ bản', t.body || '', '', '', t.note || '', t.img || '', '1']);
+      });
+
+      var vdIdx = 0;
+      (L.types || []).forEach(function(d) {
+        var dangLabel = (d.code ? d.code + '. ' : '') + (d.name || '');
+        (d.examples || []).forEach(function(ex) {
+          vdIdx++;
+          var id = ex.id || (prefix + '_vidu_' + ('0' + vdIdx).slice(-2));
+          byTab[tabName].push([id, grade, chuong, bai, dangLabel, vdIdx, 'vidu', 'Thông hiểu', ex.q || '', '', '', ex.sol || '', ex.img || '', '1']);
+        });
+      });
+
+      var exObj = L.exercises || {};
+      (exObj.mcq || []).forEach(function(q, i) {
+        var id = q.id || (prefix + '_tracnghiem_' + ('0' + (i + 1)).slice(-2));
+        byTab[tabName].push([id, grade, chuong, bai, 'Bài tập vận dụng - Phần I', i + 1, 'tracnghiem', q.level || 'Thông hiểu', q.stem || '', (q.options || []).join(' | '), q.ans || '', q.sol || '', q.img || '', '1']);
+      });
+      (exObj.tf || []).forEach(function(q, i) {
+        var id = q.id || (prefix + '_dungsai_' + ('0' + (i + 1)).slice(-2));
+        byTab[tabName].push([id, grade, chuong, bai, 'Bài tập vận dụng - Phần II', i + 1, 'dungsai', q.level || 'Thông hiểu', q.stem || '', (q.items || []).join(' | '), q.ans || '', q.sol || '', q.img || '', '1']);
+      });
+      (exObj.sa || []).forEach(function(q, i) {
+        var id = q.id || (prefix + '_traloingan_' + ('0' + (i + 1)).slice(-2));
+        byTab[tabName].push([id, grade, chuong, bai, 'Bài tập vận dụng - Phần III', i + 1, 'traloingan', q.level || 'Vận dụng', q.stem || '', '', q.ans || '', q.sol || '', q.img || '', '1']);
+      });
+    });
+
+    TABS.forEach(function(tabName) {
+      var rows = byTab[tabName];
+      if (!rows || rows.length === 0) return;
+      var sh = ensureSheet(ss, tabName);
+      sh.clearContents();
+      sh.appendRow(HEADERS);
+      sh.getRange(2, 1, rows.length, HEADERS.length).setValues(rows);
+      savedCount[tabName] = rows.length;
+    });
+
+    return jsonOut({ ok: true, saved: savedCount });
   } catch (err) {
     return jsonOut({ ok: false, error: err.message });
   }
@@ -1856,24 +1942,59 @@ function doGet(e) {
       }
     }
 
-    async function pushToSheet() {
-      const url = document.getElementById('input-gas-url').value.trim();
-      if (!url) { showToast('Vui lòng nhập URL Web App trước!'); return; }
-      logGas('Đang đẩy toàn bộ mục lục & bài học lên Google Sheet...');
+    async function pushToSheet(silent) {
+      const url = (document.getElementById('input-gas-url').value || state.cfg.gasUrl || '').trim();
+      if (!url) { if (!silent) showToast('Vui lòng nhập URL Web App trước!'); return false; }
+      logGas('Đang đẩy dữ liệu lên Google Sheet (Khoi10/11/12)...');
       try {
         const res = await fetch(url, {
           method: 'POST',
+          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ toc: TOC_DATA, lessons: state.lessons })
         });
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || 'Lỗi ghi Sheet');
-        document.getElementById('sync-status-badge').textContent = '☁ Đã lưu lên Google Sheet';
-        logGas(`Hoàn tất! MUCLUC: ${data.saved.mucluc} | LYTHUYET: ${data.saved.lythuyet} | DANG_VIDU: ${data.saved.dang_vidu} | BAITAP: ${data.saved.baitap}`);
-        showToast('Đã đẩy dữ liệu lên Google Sheet!');
+        const s = data.saved || {};
+        document.getElementById('sync-status-badge').textContent = '☁ Đồng bộ 2 chiều OK';
+        logGas(`Đẩy thành công! Khoi10: ${s.Khoi10 || 0} | Khoi11: ${s.Khoi11 || 0} | Khoi12: ${s.Khoi12 || 0} dòng.`);
+        if (!silent) showToast('Đã đẩy dữ liệu lên Google Sheet!');
+        return true;
       } catch (err) {
-        logGas('Lỗi đẩy dữ liệu: ' + err.message);
-        showToast('Không thể đẩy lên Google Sheet');
+        logGas('Lỗi đẩy dữ liệu: ' + err.message + ' — Hãy chắc chắn đã dán Code.gs mới và chọn Triển khai -> Phiên bản mới.');
+        if (!silent) showToast('Không thể đẩy lên Google Sheet');
+        return false;
+      }
+    }
+
+    async function syncTwoWay() {
+      const url = (document.getElementById('input-gas-url').value || state.cfg.gasUrl || '').trim();
+      if (!url) {
+        openModal('modal-sheet');
+        showToast('Hãy dán URL Web App Google Sheet vào đây để bật đồng bộ 2 chiều!');
+        return;
+      }
+      logGas('🔄 Bắt đầu đồng bộ 2 chiều (Sheet ↔ HTML)...');
+      try {
+        // Bước 1: Kéo từ Sheet về và gộp với bài mới có trên máy
+        const res = await fetch(url, { redirect: 'follow' });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Lỗi đọc Sheet');
+        if (data.lessons && Object.keys(data.lessons).length > 0) {
+          state.lessons = { ...state.lessons, ...data.lessons };
+          saveState();
+          renderTOC();
+          renderLesson();
+          logGas(`Bước 1/2: Đã tải ${data.count} bài học (${data.totalRows || 0} dòng) từ Sheet về HTML.`);
+        } else {
+          logGas('Bước 1/2: Sheet chưa có dòng dữ liệu hợp lệ (kiểm tra đã cập nhật Code.gs Phiên bản mới chưa).');
+        }
+        // Bước 2: Đẩy bản gộp ngược lên Sheet để 2 bên khớp 100%
+        await pushToSheet(true);
+        showToast('Đã đồng bộ 2 chiều Sheet ↔ HTML!');
+      } catch (err) {
+        logGas('Lỗi đồng bộ 2 chiều: ' + err.message);
+        showToast('Lỗi đồng bộ 2 chiều');
       }
     }
 
@@ -1979,15 +2100,10 @@ function doGet(e) {
 
       // Modal openers/closers
       document.getElementById('btn-quick-sync').addEventListener('click', () => {
-        const savedUrl = (state.cfg.gasUrl || '').trim();
-        document.getElementById('input-gas-url').value = savedUrl;
-        if (!savedUrl) {
-          openModal('modal-sheet');
-          showToast('Hãy dán URL Web App Google Sheet vào đây để đồng bộ!');
-          return;
-        }
-        pullFromSheet();
+        document.getElementById('input-gas-url').value = (state.cfg.gasUrl || '').trim();
+        syncTwoWay();
       });
+      document.getElementById('btn-two-way-sync').addEventListener('click', syncTwoWay);
       document.getElementById('btn-open-sheet').addEventListener('click', () => {
         document.getElementById('input-gas-url').value = state.cfg.gasUrl || '';
         openModal('modal-sheet');
@@ -2220,6 +2336,11 @@ function doGet(e) {
       renderLesson();
       // Re-run KaTeX shortly after fonts/scripts settle
       setTimeout(() => renderMathIn(document.getElementById('workbook-render-area')), 300);
+      // Tự động kéo dữ liệu mới nhất từ Google Sheet khi mở trang (nếu đã lưu URL)
+      if ((state.cfg.gasUrl || '').trim()) {
+        document.getElementById('input-gas-url').value = state.cfg.gasUrl.trim();
+        pullFromSheet();
+      }
     });
   </script>
 </body>
