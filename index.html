@@ -2262,6 +2262,32 @@ function doPost(e) {
         return formatRichMath(str);
       }
 
+      // Split inline numbered points like "1) ... 2) ... 3) ..." outside math onto separate lines
+      if (/(?:^|\s)1\)\s/.test(str) && /\s2\)\s/.test(str)) {
+        const parts = [];
+        let buf = '';
+        let inM = false;
+        for (let i = 0; i < str.length; i++) {
+          const ch = str[i];
+          if (ch === '$' && str[i - 1] !== '\\') { inM = !inM; buf += ch; continue; }
+          if (!inM && /\s/.test(ch)) {
+            const restStr = str.slice(i);
+            const nm = restStr.match(/^\s+([2-9]|1\d)\)\s/);
+            if (nm && buf.trim()) {
+              parts.push(buf.trim());
+              buf = nm[1] + ') ';
+              i += nm[0].length - 1;
+              continue;
+            }
+          }
+          buf += ch;
+        }
+        if (buf.trim()) parts.push(buf.trim());
+        if (parts.length >= 2) {
+          return parts.map(p => `<div class="mb-2 last:mb-0 leading-relaxed">${formatRichMath(p)}</div>`).join('');
+        }
+      }
+
       // Check for lead-in title before ':' outside math
       let lead = '';
       let rest = str;
@@ -2918,7 +2944,7 @@ function doPost(e) {
         <div class="theory-box">
           <div class="font-bold text-slate-900 mb-1">${formatRichMath(t.title)}</div>
           ${wrapWithFigure(`<div class="text-slate-800">${formatTheoryBody(t.body)}</div>`, t.img, t.id, 175, `${tocItem.id}:th:${t.id || ''}`)}
-          ${t.note ? `<div class="mt-2 text-[12px] italic text-slate-700 bg-white/70 border border-slate-200 rounded px-2.5 py-1.5"><strong>Lưu ý:</strong> ${formatRichMath(cleanNoteText(t.note))}</div>` : ''}
+          ${t.note ? `<div class="clear-both mt-2 text-[12px] italic text-slate-700 bg-white/70 border border-slate-200 rounded px-2.5 py-1.5"><strong>Lưu ý:</strong> ${formatRichMath(cleanNoteText(t.note))}</div>` : ''}
         </div>
       `).join('');
 
@@ -2934,7 +2960,7 @@ function doPost(e) {
             <div class="dang-theory">
               <div class="dang-theory-label">Lý thuyết · ${formatRichMath(t.title)}</div>
               ${wrapWithFigure(`<div class="text-slate-800">${formatTheoryBody(t.body)}</div>`, t.img, t.id, 165, `${tocItem.id}:dth:${t.id || ''}`)}
-              ${t.note ? `<div class="mt-1.5 text-[11.8px] italic text-slate-700 bg-white/75 border border-slate-200 rounded px-2.5 py-1"><strong>Lưu ý:</strong> ${formatRichMath(cleanNoteText(t.note))}</div>` : ''}
+              ${t.note ? `<div class="clear-both mt-1.5 text-[11.8px] italic text-slate-700 bg-white/75 border border-slate-200 rounded px-2.5 py-1"><strong>Lưu ý:</strong> ${formatRichMath(cleanNoteText(t.note))}</div>` : ''}
             </div>
           `).join('');
         } else if (fallback) {
