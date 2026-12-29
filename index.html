@@ -96,9 +96,71 @@
       background: var(--grade-bg);
       padding: 10px 14px;
       border-radius: 0 6px 6px 0;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       break-inside: avoid;
       page-break-inside: avoid;
+    }
+    .theory-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      font-size: 12.6px;
+      line-height: 1.55;
+    }
+    .theory-table th {
+      background: var(--grade-color);
+      color: #ffffff;
+      font-weight: 700;
+      padding: 5px 10px;
+      text-align: left;
+      border: 1px solid rgba(255,255,255,0.22);
+      font-size: 12px;
+    }
+    .theory-table td {
+      padding: 6px 10px;
+      border: 1px solid #cbd5e1;
+      vertical-align: middle;
+      color: #1e293b;
+    }
+    .theory-table tbody tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+    .theory-table .katex, .theory-box .katex, .question-item .katex, .example-item .katex {
+      font-size: 1.04em;
+    }
+    .mcq-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px 10px;
+      margin-top: 6px;
+      padding-left: 12px;
+      align-items: start;
+    }
+    .mcq-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 14px;
+      margin-top: 6px;
+      padding-left: 12px;
+      align-items: start;
+    }
+    @media (max-width: 639px) {
+      .mcq-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media print {
+      .mcq-grid-4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 3px 8px !important;
+      }
+      .mcq-grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+      .theory-table th {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
     }
 
     .dang-card {
@@ -1432,6 +1494,143 @@ function doPost(e) {
       }, 2800);
     }
 
+    function upgradeTex(tex) {
+      return tex
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\\frac\s*\{/g, '\\dfrac{')
+        .replace(/\\int(?![a-zA-Z])/g, '\\displaystyle\\int');
+    }
+
+    function formatRichMath(raw) {
+      if (raw === null || raw === undefined) return '';
+      const str = String(raw);
+      // Upgrade $$...$$ first, then $...$ so '<' inside math never breaks HTML tags
+      return str
+        .replace(/\$\$([\s\S]*?)\$\$/g, (_, tex) => '$$' + upgradeTex(tex) + '$$')
+        .replace(/\$([^\$\n]+?)\$/g, (_, tex) => '$' + upgradeTex(tex) + '$');
+    }
+
+    function splitOutsideMath(str, delim) {
+      const parts = [];
+      let buf = '';
+      let inMath = false;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        if (ch === '$' && str[i - 1] !== '\\') {
+          inMath = !inMath;
+          buf += ch;
+        } else if (!inMath && ch === delim) {
+          if (buf.trim()) parts.push(buf.trim());
+          buf = '';
+        } else {
+          buf += ch;
+        }
+      }
+      if (buf.trim()) parts.push(buf.trim());
+      return parts;
+    }
+
+    function cleanTrailingDot(txt) {
+      return String(txt || '').trim().replace(/\.?\s*$/, '');
+    }
+
+    function formatTheoryBody(rawBody) {
+      if (!rawBody) return '';
+      const str = String(rawBody).trim();
+      if (/<table\b/i.test(str) || /<br\s*\/?>/i.test(str)) {
+        return formatRichMath(str);
+      }
+
+      // Check for lead-in title before ':' outside math
+      let lead = '';
+      let rest = str;
+      let inMath = false;
+      let colonIdx = -1;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        if (ch === '$' && str[i - 1] !== '\\') inMath = !inMath;
+        else if (!inMath && ch === ':') {
+          colonIdx = i;
+          break;
+        }
+      }
+      if (colonIdx > 0 && colonIdx < 110 && str.slice(colonIdx + 1).includes(';')) {
+        lead = str.slice(0, colonIdx).trim();
+        rest = str.slice(colonIdx + 1).trim();
+      }
+
+      const items = splitOutsideMath(rest, ';');
+      if (items.length < 3) {
+        return formatRichMath(str);
+      }
+
+      // Detect paired basic/composite formulas separated by ',' outside math (e.g. derivative table)
+      const pairs = items.map(it => {
+        const sub = splitOutsideMath(cleanTrailingDot(it), ',');
+        return sub.length === 2 ? [sub[0].trim(), sub[1].trim()] : null;
+      });
+      const pairCount = pairs.filter(Boolean).length;
+
+      let tableHtml = '';
+      if (pairCount >= Math.max(2, Math.floor(items.length * 0.5))) {
+        const hasComposite = /u\s*=|u'|u\)/i.test(lead + ' ' + rest);
+        tableHtml = `
+          <table class="theory-table">
+            <thead>
+              <tr>
+                <th style="width:46%">${hasComposite ? 'Hàm số cơ bản' : 'Công thức 1'}</th>
+                <th style="width:54%">${hasComposite ? 'Hàm hợp (u = u(x))' : 'Công thức mở rộng'}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${items.map((it, idx) => {
+                const p = pairs[idx];
+                if (p) {
+                  return `<tr><td>${formatRichMath(p[0])}</td><td>${formatRichMath(p[1])}</td></tr>`;
+                }
+                return `<tr><td colspan="2">${formatRichMath(cleanTrailingDot(it))}</td></tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        `;
+      } else {
+        // Symmetric 2-column formula table (e.g. integral table / properties)
+        const rows = [];
+        for (let i = 0; i < items.length; i += 2) {
+          rows.push([cleanTrailingDot(items[i]), items[i + 1] ? cleanTrailingDot(items[i + 1]) : '']);
+        }
+        tableHtml = `
+          <table class="theory-table">
+            <thead>
+              <tr>
+                <th style="width:50%">Công thức / Nội dung</th>
+                <th style="width:50%">Công thức / Nội dung</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map(r => `<tr><td>${formatRichMath(r[0])}</td><td>${r[1] ? formatRichMath(r[1]) : ''}</td></tr>`).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+
+      return `${lead ? `<div class="text-[12.8px] font-semibold text-slate-700 mb-1">${formatRichMath(lead)}</div>` : ''}${tableHtml}`;
+    }
+
+    function visibleTextLen(str) {
+      return String(str || '')
+        .replace(/\\(?:left|right|displaystyle|text|mathrm|mathbb|dfrac|frac|sqrt|cdot|ln|sin|cos|tan|cot|int|pi|alpha|beta|ne|le|ge|infty)/g, ' ')
+        .replace(/[{}\\$]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim().length;
+    }
+
+    function getMcqGridClass(options) {
+      const maxLen = Math.max(0, ...(options || []).map(visibleTextLen));
+      return maxLen > 52 ? 'mcq-grid-2' : 'mcq-grid-4';
+    }
+
     function renderMathIn(el) {
       if (typeof renderMathInElement === 'function' && el) {
         try {
@@ -1440,7 +1639,8 @@ function doPost(e) {
               { left: '$$', right: '$$', display: true },
               { left: '$', right: '$', display: false }
             ],
-            throwOnError: false
+            throwOnError: false,
+            strict: false
           });
         } catch (e) {}
       }
@@ -1633,9 +1833,9 @@ function doPost(e) {
       // 1. Theory
       const theoryHtml = (lessonData.theory || []).map(t => `
         <div class="theory-box">
-          <div class="font-bold text-slate-900 mb-1">${t.title}</div>
-          <div class="text-slate-800">${t.body}</div>
-          ${t.note ? `<div class="mt-1.5 text-[12px] italic text-slate-600"><strong>Lưu ý:</strong> ${t.note}</div>` : ''}
+          <div class="font-bold text-slate-900 mb-1">${formatRichMath(t.title)}</div>
+          <div class="text-slate-800">${formatTheoryBody(t.body)}</div>
+          ${t.note ? `<div class="mt-2 text-[12px] italic text-slate-700 bg-white/70 border border-slate-200 rounded px-2.5 py-1.5"><strong>Lưu ý:</strong> ${formatRichMath(t.note)}</div>` : ''}
         </div>
       `).join('') || `<p class="text-xs italic text-slate-400">Chưa cập nhật lý thuyết trọng tâm.</p>`;
 
@@ -1646,14 +1846,14 @@ function doPost(e) {
             <span class="bg-white/20 px-2 py-0.5 rounded text-[11px] uppercase tracking-wide">${d.code}</span>
             <span>${d.name}</span>
           </div>
-          ${d.method ? `<div class="dang-method"><strong>Phương pháp:</strong> ${d.method}</div>` : ''}
+          ${d.method ? `<div class="dang-method"><strong>Phương pháp:</strong> ${formatRichMath(d.method)}</div>` : ''}
           <div>
             ${(d.examples || []).map(ex => `
               <div class="example-item">
-                <div class="font-bold grade-accent-text mb-0.5">${ex.title}</div>
-                <div class="text-slate-900">${ex.q}</div>
+                <div class="font-bold grade-accent-text mb-0.5">${formatRichMath(ex.title)}</div>
+                <div class="text-slate-900">${formatRichMath(ex.q)}</div>
                 ${isTeacher
-                  ? `<div class="mt-2 p-2.5 bg-amber-50 border border-amber-200 rounded text-[12.5px] text-slate-800"><strong class="text-amber-800">Lời giải:</strong> ${ex.sol}</div>`
+                  ? `<div class="mt-2 p-2.5 bg-amber-50 border border-amber-200 rounded text-[12.5px] text-slate-800"><strong class="text-amber-800">Lời giải:</strong> ${formatRichMath(ex.sol)}</div>`
                   : (writeLines ? `<div class="text-[11px] italic text-slate-400 mt-1.5">Bài giải:</div><div class="write-lines"></div>` : '')
                 }
               </div>
@@ -1666,38 +1866,38 @@ function doPost(e) {
       const ex = lessonData.exercises || { mcq: [], tf: [], sa: [] };
       const mcqHtml = (ex.mcq || []).map((q, idx) => `
         <div class="question-item">
-          <div class="text-slate-900"><strong class="grade-accent-text">Câu ${idx + 1}.</strong> <span class="text-[10.5px] text-slate-500 font-semibold">[${q.level}]</span> ${q.stem}</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 mt-1.5 pl-3">
+          <div class="text-slate-900"><strong class="grade-accent-text">Câu ${idx + 1}.</strong> <span class="text-[10.5px] text-slate-500 font-semibold">[${q.level}]</span> ${formatRichMath(q.stem)}</div>
+          <div class="${getMcqGridClass(q.options)}">
             ${(q.options || []).map((opt, oi) => {
               const letter = ['A', 'B', 'C', 'D'][oi];
               const isCorrect = isTeacher && q.ans && q.ans.trim().toUpperCase().startsWith(letter);
-              return `<div class="${isCorrect ? 'font-bold text-emerald-700 bg-emerald-50 rounded px-1.5 py-0.5 -mx-1.5' : 'text-slate-800'}">${opt}</div>`;
+              return `<div class="text-[12.5px] leading-snug ${isCorrect ? 'font-bold text-emerald-700 bg-emerald-50 rounded px-1.5 py-0.5 -mx-1.5' : 'text-slate-800'}">${formatRichMath(opt)}</div>`;
             }).join('')}
           </div>
-          ${isTeacher ? `<div class="mt-1.5 text-[12px] text-emerald-800 bg-emerald-50/70 px-2 py-1 rounded"><strong>Đáp án: ${q.ans}</strong>${q.sol ? ` — ${q.sol}` : ''}</div>` : ''}
+          ${isTeacher ? `<div class="mt-1.5 text-[12px] text-emerald-800 bg-emerald-50/70 px-2 py-1 rounded"><strong>Đáp án: ${formatRichMath(q.ans)}</strong>${q.sol ? ` — ${formatRichMath(q.sol)}` : ''}</div>` : ''}
         </div>
       `).join('');
 
       const tfHtml = (ex.tf || []).map((q, idx) => `
         <div class="question-item">
-          <div class="text-slate-900"><strong class="grade-accent-text">Câu ${idx + 1}.</strong> <span class="text-[10.5px] text-slate-500 font-semibold">[${q.level}]</span> ${q.stem}</div>
+          <div class="text-slate-900"><strong class="grade-accent-text">Câu ${idx + 1}.</strong> <span class="text-[10.5px] text-slate-500 font-semibold">[${q.level}]</span> ${formatRichMath(q.stem)}</div>
           <div class="mt-1.5 space-y-1 pl-3">
-            ${(q.items || []).map(it => `<div class="text-slate-800">${it}</div>`).join('')}
+            ${(q.items || []).map(it => `<div class="text-slate-800">${formatRichMath(it)}</div>`).join('')}
           </div>
-          ${isTeacher ? `<div class="mt-1.5 text-[12px] text-emerald-800 bg-emerald-50/70 px-2 py-1 rounded"><strong>Đáp án (a, b, c, d): ${q.ans}</strong>${q.sol ? ` — ${q.sol}` : ''}</div>` : `<div class="mt-1.5 text-[11px] text-slate-500 pl-3 flex gap-4"><span>a) Đ ☐ / S ☐</span><span>b) Đ ☐ / S ☐</span><span>c) Đ ☐ / S ☐</span><span>d) Đ ☐ / S ☐</span></div>`}
+          ${isTeacher ? `<div class="mt-1.5 text-[12px] text-emerald-800 bg-emerald-50/70 px-2 py-1 rounded"><strong>Đáp án (a, b, c, d): ${formatRichMath(q.ans)}</strong>${q.sol ? ` — ${formatRichMath(q.sol)}` : ''}</div>` : `<div class="mt-1.5 text-[11px] text-slate-500 pl-3 flex gap-4"><span>a) Đ ☐ / S ☐</span><span>b) Đ ☐ / S ☐</span><span>c) Đ ☐ / S ☐</span><span>d) Đ ☐ / S ☐</span></div>`}
         </div>
       `).join('');
 
       const saHtml = (ex.sa || []).map((q, idx) => `
         <div class="question-item">
           <div class="flex flex-wrap items-start justify-between gap-2">
-            <div class="flex-1 min-w-[200px] text-slate-900"><strong class="grade-accent-text">Câu ${idx + 1}.</strong> <span class="text-[10.5px] text-slate-500 font-semibold">[${q.level}]</span> ${q.stem}</div>
+            <div class="flex-1 min-w-[200px] text-slate-900"><strong class="grade-accent-text">Câu ${idx + 1}.</strong> <span class="text-[10.5px] text-slate-500 font-semibold">[${q.level}]</span> ${formatRichMath(q.stem)}</div>
             ${isTeacher
-              ? `<span class="short-answer-box border-emerald-600 bg-emerald-50 text-emerald-800 font-bold">ĐS: ${q.ans}</span>`
+              ? `<span class="short-answer-box border-emerald-600 bg-emerald-50 text-emerald-800 font-bold">ĐS: ${formatRichMath(q.ans)}</span>`
               : `<span class="short-answer-box">Đáp số:</span>`
             }
           </div>
-          ${isTeacher && q.sol ? `<div class="mt-1.5 text-[12px] text-emerald-800 bg-emerald-50/70 px-2 py-1 rounded"><strong>Hướng dẫn:</strong> ${q.sol}</div>` : (writeLines ? `<div class="write-lines" style="height:44px"></div>` : '')}
+          ${isTeacher && q.sol ? `<div class="mt-1.5 text-[12px] text-emerald-800 bg-emerald-50/70 px-2 py-1 rounded"><strong>Hướng dẫn:</strong> ${formatRichMath(q.sol)}</div>` : (writeLines ? `<div class="write-lines" style="height:44px"></div>` : '')}
         </div>
       `).join('');
 
