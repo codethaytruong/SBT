@@ -1113,6 +1113,9 @@
             <button id="btn-two-way-sync" class="px-3.5 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white font-semibold flex items-center gap-1.5">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Đồng bộ 2 chiều ngay
             </button>
+            <button id="btn-clear-cache" class="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold flex items-center gap-1.5">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Xóa cache &amp; Tải lại
+            </button>
           </div>
           <div id="gas-log" class="bg-slate-900 text-emerald-300 font-mono text-[11px] p-3 rounded-lg min-h-[70px] whitespace-pre-wrap">Sẵn sàng. Chưa có thao tác đồng bộ nào.</div>
         </div>
@@ -3663,12 +3666,12 @@ function doPost(e) {
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || 'Phản hồi không hợp lệ');
         if (data.lessons && Object.keys(data.lessons).length > 0) {
-          state.lessons = { ...state.lessons, ...data.lessons };
+          state.lessons = data.lessons;
           saveState();
           renderTOC();
           renderLesson();
           document.getElementById('sync-status-badge').textContent = '☁ Đã đồng bộ Google Sheet';
-          logGas(`Thành công! Đã nạp ${data.count} bài học từ Google Sheet.`);
+          logGas(`Thành công! Đã nạp mới ${data.count} bài học từ Google Sheet (đã bỏ các bài không còn trên Sheet).`);
           showToast('Đã đồng bộ từ Google Sheet!');
         } else {
           logGas('Sheet chưa có dòng dữ liệu nào. Hãy bấm "Đẩy dữ liệu lên Sheet" để khởi tạo.');
@@ -3732,6 +3735,51 @@ function doPost(e) {
       } catch (err) {
         logGas('Lỗi đồng bộ 2 chiều: ' + err.message);
         showToast('Lỗi đồng bộ 2 chiều');
+      }
+    }
+
+    let _clearCacheArmed = false;
+    let _clearCacheTimer = null;
+
+    async function clearCacheAndReload() {
+      const btn = document.getElementById('btn-clear-cache');
+      if (!_clearCacheArmed) {
+        _clearCacheArmed = true;
+        if (btn) {
+          btn.dataset.origHtml = btn.innerHTML;
+          btn.textContent = 'Bấm lại để xác nhận xóa?';
+        }
+        showToast('Bấm lại nút Xóa cache trong 4 giây để xác nhận (giữ nguyên URL Sheet).');
+        clearTimeout(_clearCacheTimer);
+        _clearCacheTimer = setTimeout(() => {
+          _clearCacheArmed = false;
+          if (btn && btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
+        }, 4000);
+        return;
+      }
+      _clearCacheArmed = false;
+      clearTimeout(_clearCacheTimer);
+      if (btn && btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
+      const url = (document.getElementById('input-gas-url').value || state.cfg.gasUrl || '').trim();
+      try {
+        localStorage.removeItem(STORE_KEY);
+      } catch (e) {}
+      state.lessons = {};
+      state.lineOverrides = {};
+      state.imgOverrides = {};
+      if (url) {
+        state.cfg.gasUrl = url;
+      }
+      saveState();
+      logGas('Đã xóa cache trình duyệt (giữ nguyên URL Web App).');
+      if (url) {
+        await pullFromSheet();
+      } else {
+        state.lessons = JSON.parse(JSON.stringify(DEFAULT_LESSONS));
+        saveState();
+        renderTOC();
+        renderLesson();
+        showToast('Đã xóa cache trình duyệt!');
       }
     }
 
@@ -4087,6 +4135,7 @@ function doPost(e) {
       });
       document.getElementById('btn-pull-sheet').addEventListener('click', pullFromSheet);
       document.getElementById('btn-push-sheet').addEventListener('click', pushToSheet);
+      document.getElementById('btn-clear-cache').addEventListener('click', clearCacheAndReload);
       document.getElementById('btn-copy-gas').addEventListener('click', () => {
         const txt = GAS_CODE_TEMPLATE;
         if (navigator.clipboard && navigator.clipboard.writeText) {
