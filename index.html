@@ -2677,8 +2677,23 @@ function doPost(e) {
     }
 
 
-    // Kho ảnh nhẹ trên Google Drive (thư mục images/Khoi12) — tự động nhận diện theo tên file/ID câu hỏi
+    // Kho ảnh nhẹ trên Google Drive (thư mục images/Khoi10, Khoi11, Khoi12) — tự động nhận diện theo tên file/ID câu hỏi
     const DRIVE_IMAGE_IDS = {
+      // Khoi10 (Bài 16. Hàm số bậc hai)
+      '10b16_vidu_04_h1.png': '1ltdgUZQb_QNCVCek7m6W_6JoNIO1CHQV',
+      '10b16_vidu_05_h1.png': '1U38E5A5yQcmTR0GlOt4Or1a2jlz8yrkE',
+      '10b16_vidu_14_h1.png': '1Ozsb9OnwUIhD_WBm60R0UGj1Qlshfikz',
+      '10b16_dungsai_05_h1.png': '1xJ2lev7umK1SLZE85jky57Er66d7hdv0',
+      '10b16_traloingan_02_h1.png': '1DmKhoTAtsLoCsk1BPjcJysNAszZsfTHF',
+      '10b16_traloingan_03_h1.png': '1sobGoRyG83Yele87zJE9YejVE5k9Vf_H',
+      // Khoi11 (Bài 20. Hàm số mũ và hàm số lôgarit)
+      '11b20_kienthuc_01_h1.png': '1LeDZ-hkfJylRm2JvEMGQloJfuQVSMUBz',
+      '11b20_kienthuc_02_h1.png': '1JG-XCqxtWfpfDk8hzyuB9uoQVfQjOZhA',
+      '11b20_vidu_09_h1.png': '1waeC9vN7HaCN9gWJjIUvnctZjBwwONgu',
+      '11b20_vidu_10_h1.png': '1nT3WHg8IXmQomCZiFbtxFxAuHzBMubfN',
+      '11b20_vidu_11_h1.png': '1QCSe5X3zeRm01jGfPbSVjrWN1_dhrZ1e',
+      '11b20_dungsai_05_h1.png': '1f_xv2pzMGikat0vEqhP8twYPfAlx2vs-',
+      '11b20_dungsai_06_h1.png': '1YIzG1AbWSAeCut3pkVMppK5gBz8eZI99',
       '12b12_kienthuc_01_h1.png': '1BmCahpvQcGOKpZM4h_ypobKKYEUGFZIs',
       '12b12_vidu_03_h1.png': '1M4R5L1-YAcGMrWz0O2BhfeJLSCqR_b6U',
       '12b12_traloingan_05_h1.png': '1ivJRPeO2JpsxoqAS1C9r2j1T-DoqFc2u',
@@ -2930,9 +2945,10 @@ function doPost(e) {
           const tKey = normalizeDangKey(t.title);
           const titleLow = String(t.title || '').trim().toLowerCase();
           const nameLow = String(d.name || '').trim().toLowerCase();
-          const isMatch = (dKey && tKey && dKey === tKey) ||
-                          (nameLow && titleLow && (titleLow === nameLow || titleLow.includes(nameLow))) ||
-                          (tocItem.id === 'T12-B11' && dKey === 'd1' && /định nghĩa/i.test(t.title || ''));
+          const isMatch = (dKey && tKey)
+            ? (dKey === tKey)
+            : ((nameLow && titleLow && (titleLow === nameLow || titleLow.includes(nameLow))) ||
+               (tocItem.id === 'T12-B11' && dKey === 'd1' && /định nghĩa/i.test(t.title || '')));
           if (isMatch) {
             list.push(t);
             usedTheoryIdx.add(ti);
