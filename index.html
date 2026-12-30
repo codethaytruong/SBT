@@ -2275,7 +2275,7 @@ function doPost(e) {
           if (ch === '$' && str[i - 1] !== '\\') { inM = !inM; buf += ch; continue; }
           if (!inM && /\s/.test(ch)) {
             const restStr = str.slice(i);
-            const nm = restStr.match(/^\s+([2-9]|1\d)\)\s/);
+            const nm = restStr.match(/^\s+([1-9]|1\d)\)\s/);
             if (nm && buf.trim()) {
               parts.push(buf.trim());
               buf = nm[1] + ') ';
